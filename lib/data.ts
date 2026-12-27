@@ -23,24 +23,28 @@ export const PICKUP_POINTS: { id: PickupId; name: string; address: string; map: 
 ];
 export const pickupPoint = (id: string | null | undefined) => PICKUP_POINTS.find((p) => p.id === id);
 
-/** Le matériel est rangé par ce qu'on veut nettoyer : c'est la question que se pose le client. */
-export type FamilyId = "textile" | "exterieur" | "vapeur" | "bois" | "autre";
-export const FAMILIES: { id: FamilyId; title: string; text: string }[] = [
-  { id: "textile", title: "Canapés, matelas, tapis, sièges auto", text: "La shampouineuse injecte l’eau et le produit dans le tissu, puis aspire le tout avec la saleté." },
-  { id: "exterieur", title: "Terrasses, façades, voitures", text: "Électrique près d’une prise, thermique partout ailleurs. La perche atteint les murs hauts sans échelle." },
-  { id: "vapeur", title: "Sols, joints, cuisine", text: "La vapeur décolle la graisse et la saleté sans produit." },
-  { id: "bois", title: "Et pour le bois", text: "Un chant à arrondir, une rainure à creuser." },
-  { id: "autre", title: "Autre matériel", text: "" },
+/** La famille d'une machine dit avec quels accessoires elle se loue. */
+export type FamilyId = "textile" | "exterieur" | "vapeur" | "aspiration" | "bois" | "autre";
+
+/** Sur l'accueil, les familles sont regroupées par besoin : c'est la question que se pose le client. */
+export type UniverseId = "interieur" | "exterieur" | "menuiserie" | "autre";
+export const UNIVERSES: { id: UniverseId; title: string; examples: string; text: string; families: FamilyId[] }[] = [
+  { id: "interieur", title: "Intérieur", examples: "Canapés, matelas, tapis, sièges auto et sols", text: "La shampouineuse lave le tissu et reprend l’eau sale, la vapeur décrasse les joints, l’aspirateur ramasse le reste.", families: ["textile", "vapeur", "aspiration"] },
+  { id: "exterieur", title: "Extérieur", examples: "Terrasses, façades, murs et carrosserie", text: "Mousse sur la terrasse, façade noircie, voiture pleine de boue : la pression décolle ce que le balai laisse.", families: ["exterieur"] },
+  { id: "menuiserie", title: "Menuiserie", examples: "Rainures, moulures et bords arrondis", text: "Un chant à arrondir, une rainure à creuser.", families: ["bois"] },
+  { id: "autre", title: "Autre matériel", examples: "", text: "", families: ["autre"] },
 ];
 
 export type KnownMachine = { id: string; name: string; price: number; family: FamilyId; use: string; img: string | null; alt: string };
 export const MACHINES: KnownMachine[] = [
-  { id: "puzzi", name: "Kärcher Puzzi 8/1", price: 50, family: "textile", use: "La shampouineuse professionnelle, pour les taches tenaces et les grandes surfaces.", img: "/machines/puzzi.webp", alt: "Shampouineuse professionnelle grise Kärcher Puzzi 8/1 avec son flexible et son suceur" },
-  { id: "se", name: "Kärcher SE", price: 35, family: "textile", use: "La shampouineuse pour l’entretien régulier du canapé, du tapis ou de la voiture.", img: "/machines/se.webp", alt: "Shampouineuse jaune Kärcher SE avec son tube et son suceur" },
-  { id: "hp-thermique", name: "Nettoyeur haute pression thermique", price: 50, family: "exterieur", use: "Moteur à essence : il se passe de prise électrique.", img: "/machines/hp-thermique.webp", alt: "Nettoyeur haute pression à moteur thermique sur deux roues" },
-  { id: "hp-electrique", name: "Nettoyeur haute pression électrique 150 bars", price: 40, family: "exterieur", use: "À brancher sur une prise.", img: "/machines/hp-electrique.webp", alt: "Nettoyeur haute pression électrique gris avec sa lance" },
+  { id: "puzzi", name: "Shampouineuse Kärcher Puzzi 8/1", price: 50, family: "textile", use: "La shampouineuse professionnelle, pour les taches tenaces et les grandes surfaces.", img: "/machines/puzzi.webp", alt: "Shampouineuse professionnelle grise Kärcher Puzzi 8/1 avec son flexible et son suceur" },
+  { id: "se", name: "Shampouineuse Kärcher SE", price: 35, family: "textile", use: "La shampouineuse pour l’entretien régulier du canapé, du tapis ou de la voiture.", img: "/machines/se.webp", alt: "Shampouineuse jaune Kärcher SE avec son tube et son suceur" },
+  { id: "hp-thermique", name: "Nettoyeur haute pression thermique 280 bars", price: 50, family: "exterieur", use: "Moteur à essence : il se passe de prise électrique.", img: "/machines/hp-thermique.webp", alt: "Nettoyeur haute pression à moteur thermique sur deux roues" },
+  { id: "hp-electrique", name: "Nettoyeur haute pression électrique 195 bars", price: 40, family: "exterieur", use: "À brancher sur une prise.", img: "/machines/hp-electrique.webp", alt: "Nettoyeur haute pression électrique gris avec sa lance" },
   { id: "sc4", name: "Nettoyeur vapeur Kärcher SC4", price: 30, family: "vapeur", use: "Pour les sols, les joints, la cuisine et la salle de bains.", img: "/machines/sc4.webp", alt: "Nettoyeur vapeur jaune Kärcher SC4 avec son balai" },
-  { id: "defonceuse", name: "Défonceuse", price: 40, family: "bois", use: "Rainures, moulures et bords arrondis.", img: "/machines/defonceuse.webp", alt: "Défonceuse DeWalt jaune avec sa base plongeante" },
+  { id: "defonceuse", name: "Défonceuse", price: 40, family: "bois", use: "Rainures, moulures et bords arrondis.", img: "/machines/defonceuse.webp", alt: "Défonceuse Bosch POF 1200 AE verte avec sa base plongeante et son guide" },
+  { id: "wd3", name: "Aspirateur Kärcher WD3", price: 30, family: "aspiration", use: "Il aspire la poussière comme l’eau : voiture, garage, après des travaux.", img: "/machines/wd3.webp", alt: "Aspirateur jaune Kärcher WD3 avec son tube et ses suceurs" },
+  { id: "vacuumtech", name: "Aspirateur Vacuumtech", price: 30, family: "aspiration", use: "Aspirateur traîneau avec brosse de sol, pour les sols de la maison.", img: "/machines/vacuumtech.webp", alt: "Aspirateur traîneau Vacuumtech blanc et gris avec son tube et sa brosse" },
 ];
 
 /** `families` : les machines avec lesquelles l'accessoire est proposé ; `only` : une seule machine. */
@@ -74,10 +78,10 @@ export const STEPS = [
 
 // Le nettoyage à domicile : rien n'est confirmé avant l'accord du client sur le devis.
 export const SERVICE_STEPS = [
-  { name: "Votre demande", text: "Ce qu’il y a à nettoyer, votre adresse, le jour souhaité et une à trois photos." },
-  { name: "Notre devis", text: "Il arrive dans votre compte. Vous pouvez en discuter avec nous avant de répondre." },
-  { name: "Votre accord", text: "Rien n’est confirmé tant que vous n’avez pas accepté le devis." },
-  { name: "Le nettoyage", text: "Nous venons chez vous à la date convenue." },
+  { name: "Vous nous montrez", text: "Décrivez ce qui est à nettoyer, joignez une à trois photos et proposez un jour." },
+  { name: "Nous chiffrons", text: "Le devis arrive dans votre compte, avec une discussion pour vos questions." },
+  { name: "Vous décidez", text: "Rien n’est réservé tant que vous n’avez pas accepté le devis." },
+  { name: "Nous nettoyons", text: "Nous venons chez vous au jour convenu." },
 ];
 
 export const FAQ = [
