@@ -24,8 +24,14 @@ export default function Page() {
         <Fact label="Directeur de la publication" value={LEGAL.director} />
       </ul>
 
+      <h2>Conception et développement</h2>
+      <p>
+        Site conçu et développé par <a href="https://jovanny-simon.vercel.app/fr/pro" target="_blank" rel="noopener noreferrer">Jovanny Simon</a>,
+        développeur : <a href="mailto:simonjovannypro@gmail.com">simonjovannypro@gmail.com</a>.
+      </p>
+
       <h2>Hébergement</h2>
-      <p>Le site est hébergé par {LEGAL.host}. Les données de l’application sont stockées chez Supabase.</p>
+      <p>Le site est hébergé par {LEGAL.host}. Les données de l’application sont stockées chez Supabase Pte. Ltd., 65 Chulia Street, #38-02/03, OCBC Centre, 049513 Singapour.</p>
 
       <h2>Paiement en ligne</h2>
       <p>

@@ -279,6 +279,7 @@ export default async function Home() {
         <p className="wrap foot__legal">
           <span>© 2026 Click Location 971</span>
           {LEGAL_LINKS.map(({ href, label }) => <a key={href} href={href}>{label}</a>)}
+          <a href="https://jovanny-simon.vercel.app/fr/pro" target="_blank" rel="noopener noreferrer">Besoin d&apos;un site ?</a>
         </p>
       </footer>
 

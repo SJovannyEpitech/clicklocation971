@@ -19,7 +19,7 @@ export const LEGAL = {
 
 // Dernière modification du texte de chaque page légale (date du sitemap). À mettre à jour quand le texte change.
 export const LEGAL_UPDATED = {
-  "/mentions-legales": "2026-12-21",
+  "/mentions-legales": "2026-12-28",
   "/conditions": "2026-12-28",
   "/confidentialite": "2026-12-28",
 } as const;

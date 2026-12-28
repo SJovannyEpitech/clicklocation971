@@ -114,12 +114,12 @@ function InstallButton({ prompt }: { prompt: InstallPrompt | null }) {
   return prompt && <button type="button" className="btn btn--primary btn--sm" onClick={() => install(prompt)}>Ajouter maintenant</button>;
 }
 
-// Encart qui s'ouvre à l'arrivée sur téléphone. Masqué une fois l'application installée ou l'encart fermé.
+// Encart qui s'ouvre à l'arrivée sur téléphone, partout sauf sur la réservation. Masqué une fois l'application installée ou l'encart fermé.
 export default function InstallHint() {
   const app = useInstall();
   const path = usePathname();
-  // La page compte a sa propre section, permanente.
-  if (!app || app.installed || app.dismissed || app.platform === "other" || path === "/compte") return null;
+  // La page compte a sa propre section, permanente ; la réservation n'affiche pas l'encart.
+  if (!app || app.installed || app.dismissed || app.platform === "other" || path === "/compte" || path === "/reserver") return null;
 
   function close() {
     try { localStorage.setItem(KEY, "1"); } catch { /* tant pis */ }
