@@ -2,14 +2,14 @@ import { describe, expect, it } from "vitest";
 import { computeKpis, csv, csvRow, monthsBack, parseFilters, type StatBooking, type StatPayment } from "@/lib/stats";
 
 const b = (o: Partial<StatBooking>): StatBooking => ({
-  month: "2026-12", kind: "rental", cancelled: false, machine: "M1", options: [], total: 5000, method: "card", unpaid: false, user: "u1", who: "A", ...o,
+  month: "2026-12", cancelled: false, machine: "M1", options: [], total: 5000, method: "card", unpaid: false, user: "u1", who: "A", ...o,
 });
-const p = (o: Partial<StatPayment>): StatPayment => ({ month: "2026-12", kind: "rental", method: "card", cents: 5000, ...o });
-const F = { range: "3", kind: "all", method: "all" } as const;
+const p = (o: Partial<StatPayment>): StatPayment => ({ month: "2026-12", method: "card", cents: 5000, ...o });
+const F = { range: "3", method: "all" } as const;
 
 describe("filtres et mois", () => {
   it("retombe sur les valeurs par défaut pour une valeur inconnue", () => {
-    expect(parseFilters({ range: "99", kind: ["x"], method: "cash" })).toEqual({ range: "6", kind: "all", method: "cash" });
+    expect(parseFilters({ range: "99", method: "cash" })).toEqual({ range: "6", method: "cash" });
   });
   it("liste les mois et saute une période", () => {
     expect(monthsBack("2026-12", 3)).toEqual(["2026-10", "2026-11", "2026-12"]);
@@ -21,7 +21,7 @@ describe("computeKpis", () => {
   const data = {
     bookings: [
       b({ user: "u1" }), b({ user: "u1", month: "2026-11", machine: "M2" }), b({ user: "u2", cancelled: true }),
-      b({ user: "u3", kind: "service", machine: "", method: "cash", unpaid: true, total: 8000 }),
+      b({ user: "u3", machine: "", method: "cash", unpaid: true, total: 8000 }),
       b({ user: "u1", month: "2026-05" }),
     ],
     payments: [p({}), p({ method: "cash", cents: 3000 }), p({ month: "2026-08", cents: 4000 })],
@@ -30,7 +30,7 @@ describe("computeKpis", () => {
 
   it("calcule les indicateurs sur la période filtrée", () => {
     const k = computeKpis("2026-12", data, F, 24);
-    expect(k).toMatchObject({ revenue: 8000, card: 5000, cash: 3000, due: 8000, rentals: 2, services: 1, cancelled: 1, newClients: 3 });
+    expect(k).toMatchObject({ revenue: 8000, card: 5000, cash: 3000, due: 8000, rentals: 3, cancelled: 1, newClients: 3 });
     expect(k.avgBasket).toBe(4000);
     expect(k.cancelRate).toBeCloseTo(0.25);
     expect(k.cardShare).toBeCloseTo(0.625);
@@ -45,7 +45,7 @@ describe("computeKpis", () => {
     expect(computeKpis("2026-12", data, F, 3).revenueTrend).toBeNull();
   });
 
-  it("respecte les filtres de type et de paiement, et ne divise pas par zéro", () => {
+  it("respecte le filtre de paiement, et ne divise pas par zéro", () => {
     expect(computeKpis("2026-12", data, { ...F, method: "cash" }, 24)).toMatchObject({ revenue: 3000, card: 0, cardShare: 0 });
     const empty = computeKpis("2026-12", { bookings: [], payments: [], newClients: {} }, F, 24);
     expect(empty).toMatchObject({ avgBasket: 0, cancelRate: 0, repeatRate: 0, revenueTrend: null, topMachine: null });

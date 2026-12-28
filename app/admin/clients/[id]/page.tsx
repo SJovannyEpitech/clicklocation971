@@ -6,7 +6,6 @@ import BookingFlash from "@/components/app/BookingFlash";
 import AdminNav from "@/components/app/AdminNav";
 import { AdminBookingRow, type AdminRow } from "@/components/app/AdminBooking";
 import { requireAdmin } from "@/lib/auth";
-import { loadExtras } from "@/lib/extras";
 import { day, euros, moment, todayLocal } from "@/lib/format";
 import { LEDGER_LABEL, pointsLabel } from "@/lib/loyalty";
 import { adjustPoints } from "@/app/actions/promotions";
@@ -32,7 +31,6 @@ export default async function Page({ params, searchParams }: { params: Promise<{
     .from("bookings").select("*, is_late, profiles(id, full_name, email)").eq("user_id", id).order("date", { ascending: false }).returns<AdminRow[]>();
 
   const all = data ?? [];
-  const extras = await loadExtras(supabase, all);
   // Absent tant que la migration « coupons et fidélité » n'est pas appliquée : la section disparaît.
   const ledger = await supabase
     .from("loyalty_ledger").select("id, type, points, balance_after, description, created_at").eq("user_id", id).order("created_at", { ascending: false }).limit(30)
@@ -55,7 +53,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
       <h2>{title}</h2>
       {rows.length === 0 && <p className="empty">{empty}</p>}
       <div className="list list--grid">
-        {rows.map((b) => <AdminBookingRow booking={b} back={`/admin/clients/${id}`} extras={extras} key={b.id} />)}
+        {rows.map((b) => <AdminBookingRow booking={b} back={`/admin/clients/${id}`} key={b.id} />)}
       </div>
     </>
   );
@@ -73,8 +71,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
       </p>
       {client.address && <p>{client.address}</p>}
       <dl className="astats">
-        <div><dt>Locations</dt><dd>{kept.filter((b) => b.kind === "rental").length}</dd></div>
-        <div><dt>Prestations</dt><dd>{kept.filter((b) => b.kind === "service").length}</dd></div>
+        <div><dt>Locations</dt><dd>{kept.length}</dd></div>
         <div><dt>Total réglé</dt><dd>{euros(total(all.filter((b) => b.payment_status === "paid")))}</dd></div>
         <div><dt>Reste à régler</dt><dd>{euros(total(kept.filter((b) => b.payment_status === "unpaid")))}</dd></div>
       </dl>

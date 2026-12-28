@@ -4,26 +4,21 @@ import { redirect } from "next/navigation";
 import Shell from "@/components/app/Shell";
 import AddressField from "@/components/app/AddressField";
 import BookingCard from "@/components/app/BookingCard";
-import Chat from "@/components/app/Chat";
 import Loyalty, { LoyaltyHero } from "@/components/app/Loyalty";
 import { InstallSection } from "@/components/app/InstallHint";
 import Notifications from "@/components/app/Notifications";
-import Photos from "@/components/app/Photos";
-import { SheetButton } from "@/components/app/Sheet";
 import Pager from "@/components/app/Pager";
 import PhoneField from "@/components/app/PhoneField";
 import DeleteAccount from "@/components/app/DeleteAccount";
 import SignOut from "@/components/app/SignOut";
 import Submit from "@/components/app/Submit";
-import { acceptQuote, cancelBooking, deleteAlert, payBooking, updateProfile } from "@/app/actions/bookings";
+import { cancelBooking, deleteAlert, payBooking, updateProfile } from "@/app/actions/bookings";
 import { requireUser } from "@/lib/auth";
 import { tooMany } from "@/lib/ratelimit";
-import { loadExtras } from "@/lib/extras";
 import { loadLoyalty } from "@/lib/loyalty-data";
 import { HOURS, PHONE, pickupPoint } from "@/lib/data";
 import { done, message } from "@/lib/errors";
 import { day, euros, todayLocal } from "@/lib/format";
-import { awaitsQuote } from "@/lib/quote";
 import { pageCount, pageNumber } from "@/lib/pagination";
 import { cardEnabled, syncCheckout } from "@/lib/stripe";
 import type { Booking, StockAlert } from "@/lib/types";
@@ -57,7 +52,7 @@ export default async function Page({ searchParams }: { searchParams: Search }) {
       .returns<(StockAlert & { machines: { name: string } | null })[]>()
   ).data ?? [];
   const all = data ?? [];
-  const [extras, loyalty] = await Promise.all([loadExtras(supabase, all), loadLoyalty(supabase, user.id)]);
+  const loyalty = await loadLoyalty(supabase, user.id);
   const today = todayLocal();
   const active = (b: Booking) =>
     b.status === "picked_up" || (b.date >= today && (b.status === "pending" || b.status === "confirmed"));
@@ -72,9 +67,7 @@ export default async function Page({ searchParams }: { searchParams: Search }) {
     params.paiement === "ok" ? "Paiement reçu. Votre réservation est enregistrée. Votre facture est à télécharger sur la réservation."
     : params.paiement === "attente" ? "Paiement en cours de vérification. Il s’affichera ici dans un instant."
     : params.paiement === "annule" ? "Paiement interrompu. Vous pouvez le reprendre ci-dessous."
-    : params.devis === "accepte" ? "Devis accepté. Votre prestation est confirmée : vous réglez sur place."
     : params.nouvelle === "location" ? "Réservation envoyée. Nous la confirmons rapidement."
-    : params.nouvelle === "prestation" ? "Demande envoyée. Le devis apparaîtra ici."
     : params.profil === "ok" ? "Profil enregistré."
     : params.ok ? done(params.ok) ?? null
     : null;
@@ -98,35 +91,8 @@ export default async function Page({ searchParams }: { searchParams: Search }) {
         {upcoming.length === 0 && <p className="empty">Rien de prévu pour le moment.</p>}
         <div className="list">
           {upcoming.map((b) => (
-            <BookingCard
-              booking={b}
-              key={b.id}
-              extra={
-                b.kind === "service" && (
-                  <>
-                    <Photos paths={b.photos} urls={extras.urls} />
-                    <SheetButton title="Discussion avec Click Location 971" className="btn btn--secondary btn--sm" label={`Discussion (${extras.messages[b.id]?.length ?? 0})`}>
-                      <Chat bookingId={b.id} initial={extras.messages[b.id] ?? []} me="client" open accepted={b.quote_accepted_at !== null} />
-                    </SheetButton>
-                  </>
-                )
-              }
-            >
-              {awaitsQuote(b) && (
-                <>
-                  <p>
-                    Devis de {euros(b.total_cents)}.{" "}
-                    {b.payment_method === "card"
-                      ? "En l’acceptant, vous passez au paiement sécurisé par carte : la prestation est confirmée une fois le paiement validé."
-                      : "En l’acceptant, la prestation est confirmée et vous réglez sur place."}
-                  </p>
-                  <form action={acceptQuote}>
-                    <input type="hidden" name="id" value={b.id} />
-                    <Submit className="btn btn--primary btn--sm">{b.payment_method === "card" ? `Accepter et payer ${euros(b.total_cents)}` : `Accepter le devis de ${euros(b.total_cents)}`}</Submit>
-                  </form>
-                </>
-              )}
-              {b.payment_status === "unpaid" && b.total_cents !== null && !awaitsQuote(b) && cardEnabled() && (
+            <BookingCard booking={b} key={b.id}>
+              {b.payment_status === "unpaid" && b.total_cents !== null && cardEnabled() && (
                 <form action={payBooking}>
                   <input type="hidden" name="id" value={b.id} />
                   <Submit className="btn btn--primary btn--sm">Payer {euros(b.total_cents)} par carte</Submit>
@@ -153,7 +119,7 @@ export default async function Page({ searchParams }: { searchParams: Search }) {
           <div className="list">
             {alerts.map((a) => {
               const what = a.machines?.name ?? "Une machine";
-              const query = new URLSearchParams({ type: "location" });
+              const query = new URLSearchParams();
               if (a.machine_id) query.set("machine", a.machine_id);
               if (a.date) query.set("date", a.date);
               return (
@@ -182,7 +148,7 @@ export default async function Page({ searchParams }: { searchParams: Search }) {
       <section aria-labelledby="historique">
         <h2 id="historique">Historique</h2>
         {past.length === 0 ? (
-          <p className="empty">Vos locations et prestations passées apparaîtront ici.</p>
+          <p className="empty">Vos locations passées apparaîtront ici.</p>
         ) : (
           <p>Total réglé : <strong>{euros(spent)}</strong></p>
         )}

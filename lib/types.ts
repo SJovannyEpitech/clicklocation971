@@ -24,15 +24,12 @@ export type Option = { id: string; name: string; price_cents: number; stock: num
 export type Booking = {
   id: string;
   user_id: string;
-  kind: "rental" | "service";
   status: "pending" | "confirmed" | "picked_up" | "completed" | "cancelled";
   date: string;
   contact_phone: string;
   machine_id: string | null;
   machine_name: string | null;
   options: { id: string; name: string; price_cents: number }[];
-  items: string[];
-  address: string | null;
   details: string | null;
   /** Point de retrait d'une location (voir PICKUP_POINTS) ; vide si l'administrateur ne l'a pas précisé. */
   pickup_point?: string | null;
@@ -41,25 +38,16 @@ export type Booking = {
   subtotal_cents?: number | null;
   discount_cents?: number;
   coupon_id?: string | null;
-  /** Code promo retenu (copie : le client ne peut pas lire les codes). Prestation : la remise n'est calculée qu'au devis. */
+  /** Code promo retenu (copie : le client ne peut pas lire les codes). */
   coupon_code?: string | null;
   payment_method: "card" | "cash";
   payment_status: "unpaid" | "paid" | "refunded";
   paid_at: string | null;
-  /** Prestation : date à laquelle le client a accepté le devis (vide = devis à accepter). */
-  quote_accepted_at: string | null;
-  /** Prestation : libellé du devis saisi par l'administrateur (repris sur la page de paiement et la facture). */
-  quote_details: string | null;
-  /** Prestation : numéro et date d'envoi du devis en cours (voir quoteRef). Vides tant qu'aucun devis n'est envoyé. */
-  quote_number: number | null;
-  quote_sent_at: string | null;
   picked_up_at: string | null;
   completed_at: string | null;
   hold_expires_at: string | null;
   stripe_session_id: string | null;
   stripe_payment_intent: string | null;
-  /** Chemins des photos jointes à une demande de prestation (3 au plus), dans l'espace « prestations ». */
-  photos: string[];
   created_at: string;
   /** Calculé par la base (fonction is_late) : à demander avec select("*, is_late"). */
   is_late?: boolean;
@@ -78,17 +66,6 @@ export type StockAlert = {
   date: string | null;
   created_at: string;
   notified_at: string | null;
-};
-
-export type BookingMessage = {
-  id: string;
-  booking_id: string;
-  sender_id: string;
-  from_admin: boolean;
-  kind: "text" | "quote";
-  body: string;
-  amount_cents: number | null;
-  created_at: string;
 };
 
 export type DiscountType = "percent" | "fixed";

@@ -46,14 +46,13 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
           hasOpenBooking={false}
           coupons={(coupons.data ?? []) as AvailableCoupon[]}
           phone={client.phone ?? ""}
-          address={client.address ?? ""}
           cardEnabled={false}
           today={today}
           firstRental={today}
           last={last}
           calendar={(calendar.data ?? []) as CalendarRow[]}
           closed={(closed.data ?? []).map((b) => b.date as string)}
-          initial={{ kind: "rental", machine: "", date: "", options: [], items: [], pickup: "" }}
+          initial={{ machine: "", date: "", options: [], pickup: "" }}
           forClient={{ id, name }}
         />
       )}

@@ -8,8 +8,8 @@ import type { AvailableCoupon } from "@/lib/types";
 export type AppliedCoupon = { code: string; discountCents: number } | null;
 
 type Props = {
-  /** Prix de la réservation avant remise ; vide pour une prestation (le prix n'est connu qu'au devis). */
-  subtotalCents: number | null;
+  /** Prix de la réservation avant remise. */
+  subtotalCents: number;
   /** Bons personnels du client (échanges de points, N-ième réservation), à toucher plutôt qu'à saisir. */
   coupons: AvailableCoupon[];
   onChange: (applied: AppliedCoupon) => void;
@@ -120,9 +120,7 @@ export default function CouponField({ subtotalCents, coupons, onChange, clientId
 
       {result && check?.ok && (
         <small className="coupon__ok" role="status">
-          {subtotalCents === null
-            ? `Code ${result.code} retenu : ${discountLabel(check.type, check.value)} seront déduits du devis.`
-            : `Code ${result.code} appliqué : -${euros(check.discountCents)}.`}
+          Code {result.code} appliqué : -{euros(check.discountCents)}.
         </small>
       )}
       {check && !check.ok && (

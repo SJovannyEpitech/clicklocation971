@@ -11,7 +11,6 @@ const m = vi.hoisted(() => ({
   updateUserById: vi.fn(),
   generateLink: vi.fn(),
   profileUpdate: vi.fn(),
-  verifyPhotos: vi.fn(async () => true),
   hasKey: true,
 }));
 
@@ -23,7 +22,6 @@ vi.mock("next/navigation", () => ({
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("@/lib/auth", () => ({ requireAdmin: async () => ({ user: { id: ADMIN }, supabase: { rpc: m.rpc } }) }));
 vi.mock("@/lib/ratelimit", () => ({ tooMany: m.tooMany }));
-vi.mock("@/lib/photos", () => ({ verifyPhotos: m.verifyPhotos }));
 vi.mock("@/lib/site", () => ({ siteUrl: () => "https://clicklocation971.test" }));
 vi.mock("@/lib/supabase/admin", () => ({
   adminClient: () =>
@@ -35,7 +33,7 @@ vi.mock("@/lib/supabase/admin", () => ({
       : null,
 }));
 
-import { acceptQuoteForClient, createBookingForClient, createClientFile, giveAccess, redeemRewardForClient, updateClientFile } from "@/app/actions/clients";
+import { createBookingForClient, createClientFile, giveAccess, redeemRewardForClient, updateClientFile } from "@/app/actions/clients";
 import { accessOf, isEmail, isPlaceholderEmail } from "@/lib/clients";
 
 const form = (fields: Record<string, string | string[]>) => {
@@ -60,7 +58,6 @@ beforeEach(() => {
   m.hasKey = true;
   m.createUser.mockResolvedValue({ data: { user: { id: CLIENT } }, error: null });
   m.rpc.mockResolvedValue({ data: "b1", error: null });
-  m.verifyPhotos.mockResolvedValue(true);
 });
 
 describe("lib/clients", () => {
@@ -208,7 +205,7 @@ describe("giveAccess", () => {
 });
 
 describe("createBookingForClient", () => {
-  const rental = { client: CLIENT, kind: "rental", machine: "puzzi", date: "2026-12-20", phone: "0690817472", details: "", options: ["detachant"], coupon: "" };
+  const rental = { client: CLIENT, machine: "puzzi", date: "2026-12-20", phone: "0690817472", details: "", options: ["detachant"], coupon: "" };
 
   it("réserve une location au nom du client, sans code quand il n'y en a pas", async () => {
     expect(await redirected(() => createBookingForClient({}, form(rental)))).toBe(`REDIRECT /admin/clients/${CLIENT}?ok=booking_created`);
@@ -222,32 +219,11 @@ describe("createBookingForClient", () => {
     expect(m.rpc.mock.calls[0][1]).toMatchObject({ p_user: CLIENT, p_coupon: "FID-1234" });
   });
 
-  it("réserve une prestation, photos facultatives vérifiées dans le dossier de l'administrateur", async () => {
-    const service = { client: CLIENT, kind: "service", date: "2026-12-20", phone: "0690817472", details: "", items: ["canape"], address: "Rue du Test, Fort-de-France", photos: [`${ADMIN}/a.jpg`] };
-    await redirected(() => createBookingForClient({}, form(service)));
-    expect(m.verifyPhotos).toHaveBeenCalledWith(expect.anything(), ADMIN, [`${ADMIN}/a.jpg`]);
-    expect(m.rpc).toHaveBeenCalledWith("admin_create_service", expect.objectContaining({ p_user: CLIENT, p_items: ["canape"], p_photos: [`${ADMIN}/a.jpg`] }));
-  });
-
-  it("accepte une prestation sans photo", async () => {
-    const service = { client: CLIENT, kind: "service", date: "2026-12-20", phone: "0690817472", details: "", items: ["canape"], address: "Rue du Test" };
-    await redirected(() => createBookingForClient({}, form(service)));
-    expect(m.verifyPhotos).not.toHaveBeenCalled();
-    expect(m.rpc).toHaveBeenCalledWith("admin_create_service", expect.objectContaining({ p_photos: [] }));
-  });
-
   it("parle du client, pas de « vous », quand une réservation est déjà en cours", async () => {
     m.rpc.mockResolvedValue({ data: null, error: { message: "booking_in_progress" } });
     expect((await createBookingForClient({}, form(rental))).error).toMatch(/Ce client a déjà une réservation en cours/);
     m.rpc.mockResolvedValue({ data: null, error: { message: "unavailable" } });
     expect((await createBookingForClient({}, form(rental))).error).toMatch(/déjà réservée/);
-  });
-
-  it("refuse une photo qui n'est pas une image", async () => {
-    m.verifyPhotos.mockResolvedValue(false);
-    const state = await createBookingForClient({}, form({ client: CLIENT, kind: "service", date: "2026-12-20", phone: "0690817472", items: ["canape"], address: "Rue du Test", photos: ["x/y.jpg"] }));
-    expect(state.error).toMatch(/photo/);
-    expect(m.rpc).not.toHaveBeenCalled();
   });
 
   it("refuse un identifiant de client invalide", async () => {
@@ -256,17 +232,7 @@ describe("createBookingForClient", () => {
   });
 });
 
-describe("accord et points", () => {
-  it("enregistre l'accord du client sur le devis et revient où l'on était", async () => {
-    expect(await redirected(() => acceptQuoteForClient(form({ id: "b1", back: "/admin/reservations?vue=devis" })))).toBe("REDIRECT /admin/reservations?vue=devis&ok=accepted");
-    expect(m.rpc).toHaveBeenCalledWith("admin_accept_quote", { p_booking: "b1" });
-  });
-
-  it("rend le refus de la base (devis par carte, déjà payé…)", async () => {
-    m.rpc.mockResolvedValue({ data: null, error: { message: "invalid_action" } });
-    expect(await redirected(() => acceptQuoteForClient(form({ id: "b1", back: "/admin/clients/x" })))).toBe("REDIRECT /admin/clients/x?erreur=invalid_action");
-  });
-
+describe("échange de points", () => {
   it("échange les points du client, pas ceux de l'administrateur", async () => {
     expect(await redirected(() => redeemRewardForClient(form({ client: CLIENT, reward: "r1" })))).toBe(`REDIRECT /admin/clients/${CLIENT}?ok=redeemed_for_client`);
     expect(m.rpc).toHaveBeenCalledWith("loyalty_redeem_reward", { p_reward: "r1", p_user: CLIENT });

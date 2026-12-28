@@ -104,7 +104,7 @@ describe("limites de fréquence", () => {
     const { tooMany } = await load();
     await tooMany("signUp", "a");
     await tooMany("signUp", "b");
-    await tooMany("message", "a");
+    await tooMany("push", "a");
     expect(m.created).toHaveLength(2);
     expect(m.created[0]).toMatchObject({ prefix: "clicklocation971:rl:signUp", limiter: { max: 3, window: "1 h" } });
   });

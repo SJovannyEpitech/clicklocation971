@@ -25,7 +25,7 @@ import { createBooking } from "@/app/actions/bookings";
 
 const rental = (extra: Record<string, string> = {}) => {
   const form = new FormData();
-  for (const [key, value] of Object.entries({ kind: "rental", payment: "cash", machine: "puzzi", date: "2026-12-30", pickup: "vito", phone: "0690000001", ...extra })) form.set(key, value);
+  for (const [key, value] of Object.entries({ payment: "cash", machine: "puzzi", date: "2026-12-30", pickup: "vito", phone: "0690000001", ...extra })) form.set(key, value);
   return form;
 };
 
@@ -48,14 +48,6 @@ describe("createBooking : code promo", () => {
   it("une location sans point de retrait est refusée avant d'appeler la base", async () => {
     expect(await createBooking({}, rental({ pickup: "ailleurs" }))).toHaveProperty("error");
     expect(m.rpc).not.toHaveBeenCalled();
-  });
-
-  it("une prestation transmet aussi le code : la remise est calculée au devis", async () => {
-    const form = new FormData();
-    for (const [key, value] of Object.entries({ kind: "service", payment: "cash", date: "2026-12-20", phone: "0696000001", address: "Rue Test", coupon: "PRESTA20", photos: "u/1.jpg" })) form.set(key, value);
-    form.append("items", "canape");
-    await createBooking({}, form).catch(() => {});
-    expect(m.rpc).toHaveBeenCalledWith("create_service", expect.objectContaining({ p_coupon: "PRESTA20" }));
   });
 
   it("un code refusé par la base s'affiche tel quel au client, sans réservation", async () => {

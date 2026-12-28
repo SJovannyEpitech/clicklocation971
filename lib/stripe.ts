@@ -27,8 +27,6 @@ export async function checkoutUrl(booking: Booking, email: string | undefined) {
   if (booking.stripe_session_id && (await syncCheckout(booking.stripe_session_id))) return `${siteUrl()}/compte?paiement=ok`;
   await closeCheckout(booking.stripe_session_id);
 
-  // Une seule ligne, sans retour à la ligne, dans la limite de Stripe pour un nom de produit.
-  const label = booking.quote_details?.replace(/\s+/g, " ").trim().slice(0, 250) || null;
   // Le montant de la ligne est déjà remisé (total_cents) : on rappelle le code sur la page de paiement et la facture.
   const promo = (booking.discount_cents ?? 0) > 0 && booking.coupon_code ? ` · code ${booking.coupon_code} (-${euros(booking.discount_cents ?? 0)})` : "";
   const session = await api.checkout.sessions.create({
@@ -41,11 +39,7 @@ export async function checkoutUrl(booking: Booking, email: string | undefined) {
         price_data: {
           currency: "eur",
           unit_amount: booking.total_cents,
-          // Le libellé saisi par l'admin devient l'intitulé de la ligne : c'est lui que la facture imprime
-          // (la description d'un produit n'apparaît pas sur la facture).
-          product_data: label
-            ? { name: label, description: `${title(booking)} · ${day(booking.date)}${promo}` }
-            : { name: title(booking), description: `${day(booking.date)}${promo}` },
+          product_data: { name: title(booking), description: `${day(booking.date)}${promo}` },
         },
       },
     ],
@@ -102,8 +96,6 @@ export async function syncCheckout(sessionId: string) {
       hold_expires_at: null,
       // Montant différent ou réservation annulée entre-temps : l'argent est noté, l'admin décide.
       ...(matches && booking.status === "pending" ? { status: "confirmed" } : {}),
-      // Payer le montant du devis vaut acceptation (cas d'une page de paiement ouverte avant un changement de devis).
-      ...(matches && booking.kind === "service" && !booking.quote_accepted_at ? { quote_accepted_at: new Date().toISOString() } : {}),
     })
     .eq("id", id)
     .eq("payment_status", "unpaid")

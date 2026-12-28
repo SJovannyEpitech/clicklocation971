@@ -11,7 +11,7 @@ import { breadcrumbJsonLd } from "@/lib/business";
 
 export const metadata: Metadata = {
   title: "Réserver une machine",
-  description: "Choisissez votre machine, votre jour et votre point de retrait à Baie-Mahault, ou demandez un nettoyage à domicile. Paiement par carte ou sur place.",
+  description: "Choisissez votre machine, votre jour et votre point de retrait à Baie-Mahault. Paiement par carte ou sur place.",
   // Les liens de l'accueil ajoutent ?machine=… ou ?options=… : toutes ces adresses sont la même page.
   alternates: { canonical: "/reserver" },
 };
@@ -53,7 +53,6 @@ export default async function Page({ searchParams }: { searchParams: Search }) {
           hasOpenBooking={open.data === true}
           coupons={(coupons.data ?? []) as AvailableCoupon[]}
           phone={profile?.phone ?? ""}
-          address={profile?.address ?? ""}
           cardEnabled={cardEnabled()}
           today={today}
           firstRental={firstRentalDay()}
@@ -61,11 +60,9 @@ export default async function Page({ searchParams }: { searchParams: Search }) {
           calendar={(calendar.data ?? []) as CalendarRow[]}
           closed={(closed.data ?? []).map((b) => b.date as string)}
           initial={{
-            kind: one("type") === "prestation" ? "service" : "rental",
             machine: one("machine"),
             date,
             options: list("options"),
-            items: list("items"),
             pickup: one("retrait"),
           }}
         />

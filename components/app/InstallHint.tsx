@@ -103,7 +103,7 @@ function Steps({ platform, browser, inApp, oneTap }: { platform: "ios" | "androi
 function Why({ platform }: { platform: Platform }) {
   return (
     <p>
-      Soyez prévenu pour vos réservations : confirmation, devis et rappel de la veille.
+      Soyez prévenu pour vos réservations : confirmation et rappel de la veille.
       {" "}Rien à télécharger, presque aucune place occupée.
       {platform === "ios" && <b> Sur iPhone, c’est le seul moyen de recevoir ces notifications.</b>}
     </p>
@@ -146,7 +146,7 @@ export function InstallSection() {
   return (
     <section aria-labelledby="application">
       <h2 id="application">Recevoir les notifications de vos réservations</h2>
-      <p>Ajoutez Click Location 971 à l’écran d’accueil de votre téléphone pour être prévenu : confirmation, devis et rappel de la veille. Rien à télécharger, presque aucune place occupée.{app.platform === "other" && " Depuis votre téléphone, ouvrez ce site puis suivez ces étapes."}</p>
+      <p>Ajoutez Click Location 971 à l’écran d’accueil de votre téléphone pour être prévenu : confirmation et rappel de la veille. Rien à télécharger, presque aucune place occupée.{app.platform === "other" && " Depuis votre téléphone, ouvrez ce site puis suivez ces étapes."}</p>
       {(["ios", "android"] as const).filter((p) => app.platform === "other" || app.platform === p).map((p) => (
         <div className="install" key={p}>
           <strong>{p === "ios" ? "Sur iPhone et iPad" : "Sur Android"}</strong>

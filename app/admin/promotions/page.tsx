@@ -39,7 +39,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
       {coupons.error && <Alert tone="error">Les codes promo ne peuvent pas être chargés. La migration « coupons et fidélité » est-elle appliquée ?</Alert>}
 
       <p>
-        Le client saisit un code en réservant ; la remise est calculée par le serveur et déduite du montant à régler. Une prestation reçoit sa remise au devis.
+        Le client saisit un code en réservant ; la remise est calculée par le serveur et déduite du montant à régler.
         {personal.count ? ` ${personal.count} bon${personal.count > 1 ? "s" : ""} personnel${personal.count > 1 ? "s" : ""} (points échangés, fidélité) circule${personal.count > 1 ? "nt" : ""} chez les clients.` : ""}
       </p>
 

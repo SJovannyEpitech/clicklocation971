@@ -18,14 +18,13 @@ export async function loadStats(supabase: SupabaseClient, now: string) {
   const end = shiftMonth(now, 1);
   const [booked, paid, profiles] = await Promise.all([
     supabase.from("bookings").select("*, profiles(full_name, email)").gte("date", `${first}-01`).lt("date", `${end}-01`).returns<Row[]>(),
-    supabase.from("bookings").select("kind, total_cents, payment_method, paid_at").eq("payment_status", "paid")
+    supabase.from("bookings").select("total_cents, payment_method, paid_at").eq("payment_status", "paid")
       .gte("paid_at", startOf(first)).lt("paid_at", startOf(end)),
     supabase.from("profiles").select("created_at").eq("role", "customer").gte("created_at", startOf(first)),
   ]);
 
   const bookings: StatBooking[] = (booked.data ?? []).map((b) => ({
     month: b.date.slice(0, 7),
-    kind: b.kind,
     cancelled: b.status === "cancelled",
     machine: b.machine_name ?? "",
     options: b.options,
@@ -36,7 +35,7 @@ export async function loadStats(supabase: SupabaseClient, now: string) {
     who: b.profiles?.full_name || b.profiles?.email || "Client",
   }));
   const payments: StatPayment[] = (paid.data ?? []).flatMap((p) =>
-    p.paid_at ? [{ month: monthOf(p.paid_at), kind: p.kind, method: p.payment_method, cents: p.total_cents ?? 0 }] : []);
+    p.paid_at ? [{ month: monthOf(p.paid_at), method: p.payment_method, cents: p.total_cents ?? 0 }] : []);
   const newClients: Record<string, number> = {};
   for (const p of profiles.data ?? []) newClients[monthOf(p.created_at)] = (newClients[monthOf(p.created_at)] ?? 0) + 1;
 

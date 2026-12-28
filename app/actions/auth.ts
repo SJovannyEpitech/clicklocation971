@@ -165,15 +165,10 @@ export async function deleteAccount(): Promise<{ error: string }> {
   const db = adminClient();
   if (!db) return { error: message("server_key_missing") };
 
-  const { data: photos, error } = await db.rpc("erase_account", { p_user: user.id });
+  const { error } = await db.rpc("erase_account", { p_user: user.id });
   if (error) {
     if (error.message !== "booking_in_progress") console.error("[deleteAccount]", error.code, error.message);
     return { error: message(error.message === "booking_in_progress" ? "account_blocked" : "account_not_deleted") };
-  }
-  // Les photos des demandes supprimées ; en cas d'échec, le rappel quotidien retire les fichiers orphelins.
-  if (Array.isArray(photos) && photos.length > 0) {
-    const removed = await db.storage.from("prestations").remove(photos);
-    if (removed.error) console.error("[deleteAccount] photos", removed.error.message);
   }
   const deleted = await db.auth.admin.deleteUser(user.id);
   if (deleted.error) {

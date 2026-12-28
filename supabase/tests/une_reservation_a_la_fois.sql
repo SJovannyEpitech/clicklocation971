@@ -3,6 +3,9 @@
 -- Rejouable sur la base locale, tout est annulé à la fin ; s'arrête à la première règle non respectée :
 --   docker exec -i supabase_db_clicklocation971-local psql -U postgres -v ON_ERROR_STOP=1 < supabase/tests/une_reservation_a_la_fois.sql
 begin;
+-- Les demandes de devis sont fermées (202612280001) : rouvertes le temps de cette transaction annulée,
+-- pour continuer à vérifier la logique gardée dans la base.
+grant execute on function public.create_service(date, text[], text, text, text, text, text[], text) to authenticated;
 
 insert into auth.users (id, email, instance_id, aud, role) values
   ('00000000-0000-0000-0000-0000000000a1', 'admin@t.test', '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated'),

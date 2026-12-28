@@ -1,5 +1,5 @@
 import { SHOP, SHOP_ADDRESS, type CatalogMachine, type CatalogOption } from "@/lib/business";
-import { FAQ, HOURS, PHONE, SERVICE_STEPS, STEPS } from "@/lib/data";
+import { FAQ, HOURS, PHONE, STEPS } from "@/lib/data";
 import { euros } from "@/lib/format";
 import { LEGAL } from "@/lib/legal";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
@@ -37,7 +37,7 @@ export function buildLlmsTxt(catalog: PublicCatalog) {
     "",
     `> ${SITE_DESCRIPTION}`,
     "",
-    `${SITE_NAME} loue à la journée des shampouineuses, des nettoyeurs haute pression et des nettoyeurs vapeur à Baie-Mahault, en Guadeloupe, et nettoie canapés, matelas, tapis et sièges auto à domicile sur devis. La réservation se fait en ligne.`,
+    `${SITE_NAME} loue à la journée des shampouineuses, des nettoyeurs haute pression et des nettoyeurs vapeur à Baie-Mahault, en Guadeloupe. La réservation se fait en ligne.`,
     "",
     "## Infos pratiques",
     "",
@@ -55,19 +55,13 @@ export function buildLlmsTxt(catalog: PublicCatalog) {
     "",
     ...STEPS.map((s) => `- ${s.name} (${s.value}) : ${s.text}`),
     "",
-    "## Nettoyage à domicile",
-    "",
-    "Uniquement sur devis : rien n'est confirmé tant que le client n'a pas accepté le devis.",
-    "",
-    ...SERVICE_STEPS.map((s, i) => `${i + 1}. ${s.name} : ${s.text}`),
-    "",
     "## Questions fréquentes",
     "",
     ...FAQ.flatMap(([question, answer]) => [`### ${question}`, "", answer, ""]),
     "## Pages",
     "",
-    `- [Accueil](${SITE_URL}/) : machines, tarifs, options, nettoyage à domicile`,
-    `- [Réserver](${SITE_URL}/reserver) : choisir la machine et le jour, ou demander un nettoyage à domicile`,
+    `- [Accueil](${SITE_URL}/) : machines, tarifs, options`,
+    `- [Réserver](${SITE_URL}/reserver) : choisir la machine et le jour`,
     `- [Questions](${SITE_URL}/questions) : retrait, retour, livraison, choix de la machine`,
     "",
     "## Optional",

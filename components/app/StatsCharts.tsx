@@ -8,7 +8,6 @@ import { DEFAULT_FILTERS, type Filters, type Kpis, type StatBooking, type StatPa
 const CARD = "#f0cc42";
 const CASH = "#8c6f1e";
 const RENTAL = "#f0cc42";
-const SERVICE = "#d9d2c0";
 const CANCEL = "#5d5644";
 
 const monthLabel = (m: string, long = false) =>
@@ -141,25 +140,23 @@ export default function StatsCharts({ now, filters, kpis, bookings, payments }: 
   now: string; filters: Filters; kpis: Kpis; bookings: StatBooking[]; payments: StatPayment[];
 }) {
   const [range, setRange] = useState(filters.range);
-  const [kind, setKind] = useState(filters.kind);
   const [method, setMethod] = useState(filters.method);
   const [narrow, setNarrow] = useState(false);
   const [pending, startTransition] = useTransition();
   const router = useRouter();
   const path = usePathname();
   const menu = useRef<HTMLDialogElement>(null);
-  const active = [range !== DEFAULT_FILTERS.range, kind !== DEFAULT_FILTERS.kind, method !== DEFAULT_FILTERS.method].filter(Boolean).length;
+  const active = [range !== DEFAULT_FILTERS.range, method !== DEFAULT_FILTERS.method].filter(Boolean).length;
   // Les graphiques réagissent tout de suite ; les KPI sont recalculés par le serveur : l'adresse porte les filtres.
   const query = (f: Filters) => new URLSearchParams(f).toString();
   const apply = (next: Filters) => {
-    setRange(next.range); setKind(next.kind); setMethod(next.method);
+    setRange(next.range); setMethod(next.method);
     startTransition(() => router.replace(`${path}?${query(next)}`, { scroll: false }));
   };
   const reset = () => apply(DEFAULT_FILTERS);
-  const exportHref = (type: string) => `/api/stats/export?${new URLSearchParams({ type, range, kind, method })}`;
+  const exportHref = (type: string) => `/api/stats/export?${new URLSearchParams({ type, range, method })}`;
   const summary = [
     `${range} mois`,
-    kind === "rental" ? "Locations" : kind === "service" ? "Prestations" : null,
     method === "card" ? "Carte" : method === "cash" ? "Sur place" : null,
   ].filter(Boolean).join(" · ");
   useEffect(() => {
@@ -178,17 +175,16 @@ export default function StatsCharts({ now, filters, kpis, bookings, payments }: 
 
   const view = useMemo(() => {
     const inRange = new Set(months);
-    const okKind = (k: StatBooking["kind"]) => kind === "all" || k === kind;
     const okMethod = (m: StatBooking["method"]) => method === "all" || m === method;
-    const bk = bookings.filter((b) => inRange.has(b.month) && okKind(b.kind) && okMethod(b.method));
+    const bk = bookings.filter((b) => inRange.has(b.month) && okMethod(b.method));
     const kept = bk.filter((b) => !b.cancelled);
-    const pay = payments.filter((p) => inRange.has(p.month) && okKind(p.kind) && okMethod(p.method));
+    const pay = payments.filter((p) => inRange.has(p.month) && okMethod(p.method));
 
     const cashIn: Record<string, Record<string, number>> = {};
     for (const p of pay) (cashIn[p.month] ??= {})[p.method] = (cashIn[p.month]?.[p.method] ?? 0) + p.cents;
     const activity: Record<string, Record<string, number>> = {};
     for (const b of bk) {
-      const k = b.cancelled ? "cancelled" : b.kind;
+      const k = b.cancelled ? "cancelled" : "rental";
       (activity[b.month] ??= {})[k] = (activity[b.month]?.[k] ?? 0) + 1;
     }
 
@@ -202,18 +198,17 @@ export default function StatsCharts({ now, filters, kpis, bookings, payments }: 
       }
       return [...map].map(([key, v]) => ({ key, ...v }));
     };
-    const rentals = kept.filter((b) => b.kind === "rental");
-    const machines = split(rentals.filter((b) => b.machine).map((b) => ({
+    const machines = split(kept.filter((b) => b.machine).map((b) => ({
       key: b.machine, label: b.machine, method: b.method, cents: b.total - b.options.reduce((s, o) => s + o.price_cents, 0),
     }))).sort((a, b) => b.count - a.count);
-    const options = split(rentals.flatMap((b) => b.options.map((o) => ({ key: o.name, label: o.name, method: b.method, cents: o.price_cents }))))
+    const options = split(kept.flatMap((b) => b.options.map((o) => ({ key: o.name, label: o.name, method: b.method, cents: o.price_cents }))))
       .sort((a, b) => b.count - a.count);
     const clients = split(kept.map((b) => ({
       key: b.user, label: <Link href={`/admin/clients/${b.user}`}>{b.who}</Link>, method: b.method, cents: b.total,
     }))).sort((a, b) => b.card + b.cash - (a.card + a.cash)).slice(0, 6);
 
     return { cashIn, activity, machines, options, clients };
-  }, [bookings, payments, months, kind, method]);
+  }, [bookings, payments, months, method]);
 
   const paySeries: Series[] = [
     { key: "card", label: "Carte", color: CARD },
@@ -221,9 +216,8 @@ export default function StatsCharts({ now, filters, kpis, bookings, payments }: 
   ].filter((s) => method === "all" || s.key === method);
   const actSeries: Series[] = [
     { key: "rental", label: "Locations", color: RENTAL },
-    { key: "service", label: "Prestations", color: SERVICE },
     { key: "cancelled", label: "Annulations", color: CANCEL },
-  ].filter((s) => s.key === "cancelled" || kind === "all" || s.key === kind);
+  ];
 
   return (
     <>
@@ -245,9 +239,8 @@ export default function StatsCharts({ now, filters, kpis, bookings, payments }: 
           <button type="button" className="st-menu__x" onClick={() => menu.current?.close()} aria-label="Fermer">×</button>
         </div>
         <div className="st-menu__body">
-          <Choice name="range" label="Période" value={range} onChange={(v) => apply({ range: v, kind, method })} options={[["3", "3 mois"], ["6", "6 mois"], ["12", "12 mois"]]} />
-          <Choice name="kind" label="Type" value={kind} onChange={(v) => apply({ range, kind: v, method })} options={[["all", "Tout"], ["rental", "Locations"], ["service", "Prestations"]]} />
-          <Choice name="method" label="Paiement" value={method} onChange={(v) => apply({ range, kind, method: v })} options={[["all", "Tous"], ["card", "Carte"], ["cash", "Sur place"]]} />
+          <Choice name="range" label="Période" value={range} onChange={(v) => apply({ range: v, method })} options={[["3", "3 mois"], ["6", "6 mois"], ["12", "12 mois"]]} />
+          <Choice name="method" label="Paiement" value={method} onChange={(v) => apply({ range, method: v })} options={[["all", "Tous"], ["card", "Carte"], ["cash", "Sur place"]]} />
         </div>
         <div className="st-menu__foot">
           <button type="button" className="btn btn--secondary" onClick={reset}>Réinitialiser</button>
@@ -269,7 +262,6 @@ export default function StatsCharts({ now, filters, kpis, bookings, payments }: 
         <div><dt>Reste à encaisser</dt><dd>{euros(kpis.due)}</dd></div>
         <div><dt>Encaissement moyen</dt><dd>{euros(kpis.avgBasket)}</dd></div>
         <div><dt>Locations</dt><dd>{kpis.rentals}</dd>{kpis.topMachine && <small>Top : {kpis.topMachine.name} ({kpis.topMachine.count})</small>}</div>
-        <div><dt>Prestations</dt><dd>{kpis.services}</dd></div>
         <div><dt>Annulations</dt><dd>{kpis.cancelled}</dd><small>{pct(kpis.cancelRate)} des réservations</small></div>
         <div><dt>Nouveaux clients</dt><dd>{kpis.newClients}</dd></div>
         <div><dt>Clients actifs</dt><dd>{kpis.activeClients}</dd></div>

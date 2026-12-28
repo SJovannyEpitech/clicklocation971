@@ -6,9 +6,8 @@ import { requireAdmin } from "@/lib/auth";
 import { accessOf, isEmail, isPlaceholderEmail, placeholderEmail, UUID } from "@/lib/clients";
 import { message } from "@/lib/errors";
 import { formatPhone } from "@/lib/phone";
-import { verifyPhotos } from "@/lib/photos";
 import { tooMany } from "@/lib/ratelimit";
-import { safeNext, withParam } from "@/lib/redirect";
+import { withParam } from "@/lib/redirect";
 import { siteUrl } from "@/lib/site";
 import { adminClient } from "@/lib/supabase/admin";
 
@@ -146,46 +145,30 @@ export type BookingState = { error?: string };
 const forClient = (code: string) => message(code === "booking_in_progress" ? "client_in_progress" : code === "too_many_pending" ? "client_too_many_pending" : code);
 
 /**
- * Location ou prestation prise par l'administrateur pour un client (par téléphone, au comptoir). Toujours « paiement sur place » :
+ * Location prise par l'administrateur pour un client (par téléphone, au comptoir). Toujours « paiement sur place » :
  * l'administrateur enregistre ensuite l'encaissement. Le code promo et les points sont ceux du client.
  */
 export async function createBookingForClient(_: BookingState, form: FormData): Promise<BookingState> {
   const { supabase, user } = await requireAdmin();
   const id = clientId(form, "client");
   if (!id) return { error: message("profile_not_found") };
-  const rental = text(form, "kind") === "rental";
   if (await tooMany("createBooking", user.id)) return { error: message("rate_limited") };
 
-  // Les photos, facultatives ici, sont celles que l'administrateur vient de déposer dans son propre dossier.
-  const photos = rental ? [] : form.getAll("photos").map(String);
-  const db = adminClient();
-  if (photos.length > 0 && db && !(await verifyPhotos(db, user.id, photos))) return { error: message("invalid_photos") };
-
   const coupon = text(form, "coupon").slice(0, 40);
-  const common = {
+  const { error } = await supabase.rpc("admin_create_rental", {
     p_user: id,
     p_date: text(form, "date") || null,
     p_phone: text(form, "phone"),
     p_details: text(form, "details"),
     ...(coupon ? { p_coupon: coupon } : {}),
-  };
-  const { error } = rental
-    ? await supabase.rpc("admin_create_rental", { ...common, p_machine: text(form, "machine"), p_options: form.getAll("options").map(String), p_pickup: text(form, "pickup") || null })
-    : await supabase.rpc("admin_create_service", { ...common, p_items: form.getAll("items").map(String), p_address: text(form, "address"), p_photos: photos });
+    p_machine: text(form, "machine"),
+    p_options: form.getAll("options").map(String),
+    p_pickup: text(form, "pickup") || null,
+  });
   if (error) return { error: forClient(error.message) };
 
   revalidatePath("/admin", "layout");
   redirect(withParam(clientPage(id), "ok", "booking_created"));
-}
-
-/** Le client a donné son accord au devis (téléphone, sur place) : l'administrateur l'enregistre. Devis réglé sur place seulement. */
-export async function acceptQuoteForClient(form: FormData) {
-  const { supabase } = await requireAdmin();
-  const back = safeNext(form.get("back"), "/admin/reservations");
-  const { error } = await supabase.rpc("admin_accept_quote", { p_booking: text(form, "id") });
-  if (error) redirect(withParam(back, "erreur", error.message));
-  revalidatePath("/admin", "layout");
-  redirect(withParam(back, "ok", "accepted"));
 }
 
 /** Échange de points contre un bon, au nom d'un client qui n'a pas l'application. Le bon rejoint ses bons personnels. */

@@ -20,7 +20,7 @@ export const metadata: Metadata = { title: "Clients", robots: { index: false } }
 
 const PAGE_SIZE = 25;
 
-type Row = Profile & { bookings: Pick<Booking, "kind" | "total_cents" | "payment_status" | "status">[] };
+type Row = Profile & { bookings: Pick<Booking, "total_cents" | "payment_status" | "status">[] };
 
 export default async function Page({ searchParams }: { searchParams: Promise<{ q?: string; page?: string; choisir?: string }> }) {
   const { q = "", page: pageParam, choisir } = await searchParams;
@@ -31,7 +31,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ q
   const term = searchTerm(q);
   let query = supabase
     .from("profiles")
-    .select("*, bookings(kind, total_cents, payment_status, status)", { count: "exact" })
+    .select("*, bookings(total_cents, payment_status, status)", { count: "exact" })
     .order("created_at", { ascending: false })
     .range(...rangeOf(page, PAGE_SIZE));
   if (term) query = query.or(`full_name.ilike.%${term}%,email.ilike.%${term}%,phone.ilike.%${term}%`);
@@ -89,8 +89,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ q
                     {c.email && <a className="btn btn--secondary btn--block" href={`mailto:${c.email}`}>{c.email}</a>}
                   </p>
                   <dl className="astats astats--sheet">
-                    <div><dt>Locations</dt><dd>{kept.filter((b) => b.kind === "rental").length}</dd></div>
-                    <div><dt>Prestations</dt><dd>{kept.filter((b) => b.kind === "service").length}</dd></div>
+                    <div><dt>Locations</dt><dd>{kept.length}</dd></div>
                     <div><dt>Total réglé</dt><dd>{euros(paid)}</dd></div>
                     <div><dt>Reste à régler</dt><dd>{euros(due)}</dd></div>
                   </dl>

@@ -137,8 +137,8 @@ select pg_temp.d('A.fn.prepare_card.autrui', $$select public.prepare_card_paymen
 select pg_temp.d('A.fn.rental.date_passee', $$select public.create_rental('se', public.today_local() - 1, '{}', '0696000001', 'cash')$$);
 select pg_temp.d('A.fn.rental.date_lointaine', $$select public.create_rental('se', public.today_local() + 400, '{}', '0696000001', 'cash')$$);
 select pg_temp.d('A.fn.rental.paiement_inconnu', $$select public.create_rental('se', public.today_local() + 2, '{}', '0696000001', 'bitcoin')$$);
--- A a déjà une prestation en cours (b001) : une autre demande est refusée.
-select pg_temp.d('A.fn.service.en_cours', $$select public.create_service(public.today_local() + 2, '{canape}', 'Rue A, Fort-de-France', '0696000001', 'cash', null, '{00000000-0000-0000-0000-0000000000c1/a.jpg}')$$);
+-- Aucune demande de devis n'est possible (202612280001_sans_prestations).
+select pg_temp.d('A.fn.service.ferme', $$select public.create_service(public.today_local() + 2, '{canape}', 'Rue A, Fort-de-France', '0696000001', 'cash')$$);
 select pg_temp.d('A.fn.watch_stock.deja_dispo', $$select public.watch_stock('se', null)$$);
 select pg_temp.d('A.fn.watch_stock.epuise', $$select public.watch_stock('puzzi', null)$$);
 select pg_temp.d('A.alerte.autrui', $$delete from public.stock_alerts where user_id = '00000000-0000-0000-0000-0000000000c2'$$);
@@ -155,9 +155,9 @@ reset role;
 set local role authenticated;
 set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000d1","role":"authenticated"}';
 select pg_temp.d('D.fn.has_open_booking.avant', $$select 1 where public.has_open_booking()$$);
-select pg_temp.d('D.fn.service.photo_dautrui', $$select public.create_service(public.today_local() + 2, '{canape}', 'Rue D, Fort-de-France', '0696000004', 'cash', null, '{00000000-0000-0000-0000-0000000000c2/b.jpg}')$$);
-select pg_temp.d('D.fn.service.photo_a_soi', $$select public.create_service(public.today_local() + 2, '{canape}', 'Rue D, Fort-de-France', '0696000004', 'cash', null, '{00000000-0000-0000-0000-0000000000d1/d.jpg}')$$);
--- la prestation de D est en cours : pas de location non plus
+select pg_temp.d('D.fn.service.ferme', $$select public.create_service(public.today_local() + 2, '{canape}', 'Rue D, Fort-de-France', '0696000004', 'cash')$$);
+select pg_temp.d('D.fn.rental.premiere', $$select public.create_rental('se', public.today_local() + 2, '{}', '0696000004', 'cash')$$);
+-- la location de D est en cours : pas de deuxième
 select pg_temp.d('D.fn.rental.deuxieme', $$select public.create_rental('se', public.today_local() + 3, '{}', '0696000004', 'cash')$$);
 select pg_temp.d('D.fn.has_open_booking', $$select 1 where public.has_open_booking()$$);
 
@@ -192,6 +192,7 @@ select pg_temp.d('admin.notification.insert', $$insert into public.admin_notific
 select pg_temp.d('admin.notification.delete', $$delete from public.admin_notifications$$);
 select pg_temp.d('admin.storage.depot_produits', $$insert into storage.objects (bucket_id, name) values ('produits', 'photo.jpg')$$);
 select pg_temp.d('admin.storage.depot_dans_prestations_autrui', $$insert into storage.objects (bucket_id, name) values ('prestations', '00000000-0000-0000-0000-0000000000c1/admin.jpg')$$);
+select pg_temp.d('admin.fn.admin_create_service', $$select public.admin_create_service('00000000-0000-0000-0000-0000000000d1', public.today_local() + 2, '{canape}', 'Rue D, Fort-de-France', '0696000004')$$);
 select pg_temp.d('admin.fn.claim_stock_alerts', $$select * from public.claim_stock_alerts()$$);
 select pg_temp.d('admin.fn.admin_update_booking', $$select public.admin_update_booking('00000000-0000-0000-0000-00000000b001', 'cancel')$$);
 
@@ -265,16 +266,16 @@ insert into expected values
   ('A.fn.rental.date_passee', 'invalid_date'),
   ('A.fn.rental.date_lointaine', 'invalid_date'),
   ('A.fn.rental.paiement_inconnu', 'invalid_payment'),
-  ('A.fn.service.en_cours', 'booking_in_progress'),
-  ('D.fn.service.photo_dautrui', 'invalid_photos'),
-  ('D.fn.service.photo_a_soi', 'ok 1'),
+  ('A.fn.service.ferme', 'permission denied for function create_service'),
+  ('D.fn.service.ferme', 'permission denied for function create_service'),
+  ('D.fn.rental.premiere', 'ok 1'),
   ('D.fn.rental.deuxieme', 'booking_in_progress'),
   ('D.fn.has_open_booking.avant', 'ok 0'),
   ('D.fn.has_open_booking', 'ok 1'),
   ('A.fn.watch_stock.deja_dispo', 'already_available'),
   ('A.fn.watch_stock.epuise', 'ok 1'),
   ('A.alerte.autrui', 'ok 0'),
-  ('A.storage.depot_chez_soi', 'ok 1'),
+  ('A.storage.depot_chez_soi', 'new row violates row-level security policy for table "objects"'),
   ('A.storage.depot_chez_autrui', 'new row violates row-level security policy for table "objects"'),
   ('A.storage.depot_produits', 'new row violates row-level security policy for table "objects"'),
   ('A.storage.suppr_autrui', 'Direct deletion from storage tables is not allowed. Use the Storage API instead.'),
@@ -289,7 +290,7 @@ insert into expected values
   ('admin.messages.visibles', 'ok 2'),
   ('admin.admin_notifications', 'ok 1'),
   ('admin.push_subscriptions', 'permission denied for table push_subscriptions'),
-  ('admin.storage.visibles', 'ok 4'),
+  ('admin.storage.visibles', 'ok 3'),
   ('admin.fn.admin_day_blocks', 'ok 1'),
   ('admin.machines.prix', 'ok 1'),
   ('admin.day_blocks.insert', 'ok 1'),
@@ -301,6 +302,7 @@ insert into expected values
   ('admin.notification.delete', 'permission denied for table admin_notifications'),
   ('admin.storage.depot_produits', 'ok 1'),
   ('admin.storage.depot_dans_prestations_autrui', 'new row violates row-level security policy for table "objects"'),
+  ('admin.fn.admin_create_service', 'permission denied for function admin_create_service'),
   ('admin.fn.claim_stock_alerts', 'permission denied for function claim_stock_alerts'),
   ('admin.fn.admin_update_booking', 'ok 1'),
   ('service.fn.claim_stock_alerts', 'ok 1'),

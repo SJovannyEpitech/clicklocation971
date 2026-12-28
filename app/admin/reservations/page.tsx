@@ -9,7 +9,6 @@ import Notifications from "@/components/app/Notifications";
 import Pager from "@/components/app/Pager";
 import { SheetButton } from "@/components/app/Sheet";
 import { requireAdmin } from "@/lib/auth";
-import { loadExtras } from "@/lib/extras";
 import { todayLocal } from "@/lib/format";
 import { pageCount, pageNumber, rangeOf } from "@/lib/pagination";
 import { searchTerm } from "@/lib/search";
@@ -24,33 +23,26 @@ const PAGE_SIZE = 20;
 
 const VIEWS = {
   a_traiter: "À valider",
-  devis: "Devis envoyés",
   a_venir: "Confirmées",
   chez_client: "Récupérées",
-  terminees: "Rendues et réalisées",
+  terminees: "Rendues",
   annulees: "Annulées",
   toutes: "Toutes",
 };
 type View = keyof typeof VIEWS;
 const STATUS_OF: Record<Exclude<View, "toutes">, string> = {
   a_traiter: "pending",
-  devis: "pending",
   a_venir: "confirmed",
   chez_client: "picked_up",
   terminees: "completed",
   annulees: "cancelled",
 };
 
-// « À valider » = ce que l'administrateur a à traiter : une location à confirmer, une prestation à chiffrer.
-// Une prestation dont le devis est parti attend le client (acceptation, puis paiement par carte) : vue « Devis envoyés ».
-const TO_HANDLE = "kind.eq.rental,total_cents.is.null";
-
 type Search = Promise<{ [key: string]: string | undefined }>;
 
 export default async function Page({ searchParams }: { searchParams: Search }) {
   const params = await searchParams;
   const view: View = params.vue && params.vue in VIEWS ? (params.vue as View) : "toutes";
-  const kind = params.type === "rental" || params.type === "service" ? params.type : "";
   const pay = ["paid", "unpaid", "card", "cash"].includes(params.paiement ?? "") ? params.paiement! : "";
   const date = (value?: string) => (value && /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : "");
   const today = todayLocal();
@@ -66,9 +58,6 @@ export default async function Page({ searchParams }: { searchParams: Search }) {
 
   let query = supabase.from("bookings").select("*, is_late, profiles(id, full_name, email)", { count: "exact" });
   if (view !== "toutes") query = query.eq("status", STATUS_OF[view]);
-  if (view === "a_traiter") query = query.or(TO_HANDLE);
-  if (view === "devis") query = query.eq("kind", "service").not("total_cents", "is", null);
-  if (kind) query = query.eq("kind", kind);
   if (pay === "paid" || pay === "unpaid") query = query.eq("payment_status", pay);
   if (pay === "card" || pay === "cash") query = query.eq("payment_method", pay);
   if (from) query = query.gte("date", from);
@@ -80,22 +69,21 @@ export default async function Page({ searchParams }: { searchParams: Search }) {
     query = query.or(`contact_phone.ilike.%${term}%${ids.length ? `,user_id.in.(${ids.join(",")})` : ""}`);
   }
   // Ce qui est à faire : le plus proche d'abord. Ce qui est fini : le plus récent d'abord.
-  const ascending = view === "a_traiter" || view === "devis" || view === "a_venir" || view === "chez_client";
+  const ascending = view === "a_traiter" || view === "a_venir" || view === "chez_client";
 
   const count = () => supabase.from("bookings").select("id", { count: "exact", head: true });
   const [rows, pending, pickups, out, late] = await Promise.all([
     query.order("date", { ascending }).range(...rangeOf(page, PAGE_SIZE)).returns<AdminRow[]>(),
-    count().eq("status", "pending").or(TO_HANDLE),
-    count().eq("status", "confirmed").eq("kind", "rental").gte("date", today).lte("date", tomorrow),
+    count().eq("status", "pending"),
+    count().eq("status", "confirmed").gte("date", today).lte("date", tomorrow),
     count().eq("status", "picked_up"),
     count().eq("is_late", true).eq("status", "picked_up"),
   ]);
 
-  const extras = await loadExtras(supabase, rows.data ?? []);
   const pages = pageCount(rows.count ?? 0, PAGE_SIZE);
 
   // Les filtres sont conservés quand on change d'onglet ou après une action.
-  const filters = Object.entries({ type: kind, paiement: pay, du: from, au: to, q }).filter(([, v]) => v);
+  const filters = Object.entries({ paiement: pay, du: from, au: to, q }).filter(([, v]) => v);
   const url = (v: string) =>
     `/admin/reservations?${new URLSearchParams([["vue", v], ...filters.filter(([k]) => k !== "du" && k !== "au"), ["du", from], ["au", to]])}`;
   if (page > pages) redirect(pages > 1 ? `${url(view)}&page=${pages}` : url(view));
@@ -141,14 +129,6 @@ export default async function Page({ searchParams }: { searchParams: Search }) {
               <input type="search" name="q" defaultValue={q} placeholder="Nom ou téléphone" />
             </label>
             <label className="afield">
-              <span>Type</span>
-              <select name="type" defaultValue={kind}>
-                <option value="">Tous</option>
-                <option value="rental">Location</option>
-                <option value="service">Prestation</option>
-              </select>
-            </label>
-            <label className="afield">
               <span>Paiement</span>
               <select name="paiement" defaultValue={pay}>
                 <option value="">Tous</option>
@@ -175,7 +155,7 @@ export default async function Page({ searchParams }: { searchParams: Search }) {
       {rows.error && <Alert tone="error">Chargement impossible.</Alert>}
       {rows.data?.length === 0 && <p className="empty">Aucune réservation avec ces critères.</p>}
       <div className="list list--grid">
-        {rows.data?.map((b) => <AdminBookingRow booking={b} back={url(view)} extras={extras} key={b.id} />)}
+        {rows.data?.map((b) => <AdminBookingRow booking={b} back={url(view)} key={b.id} />)}
       </div>
       <Pager page={page} pages={pages} href={(p) => `${url(view)}&page=${p}`} />
     </Shell>

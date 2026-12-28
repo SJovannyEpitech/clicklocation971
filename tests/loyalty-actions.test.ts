@@ -108,13 +108,12 @@ describe("checkCoupon", () => {
     expect(await checkCoupon("VIEUX", 3500)).toEqual({ ok: false, error: "Ce code promo a expiré." });
   });
 
-  it("une prestation n'a pas de prix : le sous-total est vide", async () => {
+  it("un sous-total absent ou absurde venu du navigateur n'est pas transmis", async () => {
     preview({ out_discount_cents: 0, out_discount_type: "percent", out_discount_value: 20, out_error: null });
-    await checkCoupon("PRESTA", null);
-    expect(m.rpc).toHaveBeenCalledWith("preview_coupon", { p_code: "PRESTA", p_subtotal_cents: null });
-    // un sous-total absurde venu du navigateur est ignoré plutôt que transmis
-    await checkCoupon("PRESTA", -5);
-    expect(m.rpc).toHaveBeenLastCalledWith("preview_coupon", { p_code: "PRESTA", p_subtotal_cents: null });
+    await checkCoupon("PROMO", null as never);
+    expect(m.rpc).toHaveBeenCalledWith("preview_coupon", { p_code: "PROMO", p_subtotal_cents: null });
+    await checkCoupon("PROMO", -5);
+    expect(m.rpc).toHaveBeenLastCalledWith("preview_coupon", { p_code: "PROMO", p_subtotal_cents: null });
   });
 
   it("une panne de la base ne passe pas pour un code inconnu", async () => {

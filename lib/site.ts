@@ -12,4 +12,4 @@ export const SITE_URL = siteUrl();
 export const SITE_NAME = "Click Location 971";
 export const SITE_TITLE = "Click Location 971 : location de matériel de nettoyage en Guadeloupe";
 export const SITE_DESCRIPTION =
-  "Shampouineuses, nettoyeurs haute pression et vapeur à louer à la journée à Baie-Mahault, dès 30 €. Retrait la veille, 7 jours sur 7. Nettoyage à domicile sur devis.";
+  "Shampouineuses, nettoyeurs haute pression et vapeur à louer à la journée à Baie-Mahault, dès 30 €. Retrait la veille, 7 jours sur 7.";

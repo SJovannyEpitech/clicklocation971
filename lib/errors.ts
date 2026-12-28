@@ -3,9 +3,7 @@ const MESSAGES: Record<string, string> = {
   invalid_date: "Choisissez une date à partir d’aujourd’hui, dans les six mois.",
   invalid_phone: "Indiquez un numéro de téléphone valide.",
   invalid_payment: "Choisissez un moyen de paiement.",
-  invalid_address: "Indiquez l’adresse de la prestation.",
   address_not_saved: "L’adresse n’a pas été enregistrée. Réessayez dans un instant.",
-  no_item: "Choisissez au moins un élément à nettoyer.",
   unknown_machine: "Cette machine n’est plus proposée.",
   machine_required: "Choisissez une machine, ou une option qui se loue seule.",
   too_late: "Le retrait se fait la veille avant 19h30 : ce jour n’est plus réservable en ligne. Choisissez un jour plus tard, ou appelez le 0690 81 74 72.",
@@ -17,9 +15,8 @@ const MESSAGES: Record<string, string> = {
   already_available: "C’est déjà disponible : vous pouvez réserver.",
   too_many_alerts: "Vous avez déjà dix alertes en attente. Supprimez-en une dans votre compte.",
   option_unavailable: "Une des options choisies n’est plus disponible ce jour-là.",
-  booking_in_progress: "Vous avez déjà une réservation en cours. Vous pourrez en faire une autre quand elle sera terminée (appareil rendu ou prestation réalisée) et réglée.",
+  booking_in_progress: "Vous avez déjà une réservation en cours. Vous pourrez en faire une autre quand elle sera terminée (appareil rendu) et réglée.",
   too_many_pending: "Vous avez déjà cinq réservations à régler. Annulez-en une ou appelez-nous.",
-  quote_not_accepted: "Le devis doit d’abord être accepté par le client.",
   not_payable: "Cette réservation ne peut pas être payée.",
   not_cancellable: "Cette réservation ne peut plus être annulée en ligne. Appelez-nous.",
   invalid_action: "Cette action n’est pas possible sur cette réservation.",
@@ -29,16 +26,9 @@ const MESSAGES: Record<string, string> = {
   refund_unrecorded: "Le client est bien remboursé chez Stripe, mais l’enregistrement a échoué. Réessayez : il ne sera pas remboursé deux fois.",
   server_key_missing: "Clé serveur manquante : ajoutez SUPABASE_SERVICE_ROLE_KEY dans Vercel.",
   refund_failed: "Le remboursement n’a pas abouti. Vérifiez dans Stripe, puis réessayez.",
-  no_quote: "Aucun devis n’a encore été envoyé pour cette demande.",
   no_invoice: "Il n’y a pas de facture pour ce paiement (paiement sur place, ou payé avant l’émission des factures).",
   invoice_pending: "La facture est en cours de préparation. Réessayez dans quelques secondes.",
   invoice_failed: "La facture n’a pas pu être récupérée. Réessayez dans un instant.",
-  no_photo: "Ajoutez au moins une photo : elle nous permet de chiffrer votre devis.",
-  too_many_photos: "Trois photos au maximum.",
-  invalid_photos: "Une photo n’a pas pu être jointe. Retirez-la et ajoutez-la de nouveau.",
-  chat_closed: "Cette demande est terminée : la discussion est fermée.",
-  empty_message: "Écrivez un message (1000 caractères au plus).",
-  too_many_messages: "Cette discussion est pleine. Appelez-nous.",
   client_form_name: "Indiquez le nom du client (2 à 120 caractères).",
   invalid_email: "Cette adresse e-mail n’est pas valide.",
   email_taken: "Cette adresse est déjà utilisée par un autre compte. Saisissez-en une autre.",
@@ -93,7 +83,6 @@ export const message = (code: string | null | undefined) =>
 
 // Confirmation affichée après une action sur une réservation (paramètre ok de l'adresse).
 const DONE: Record<string, string> = {
-  quote: "Devis envoyé. Le client doit l’accepter.",
   confirm: "Réservation confirmée.",
   pickup: "Machine marquée comme récupérée.",
   undo_pickup: "Machine remise en attente de récupération.",
@@ -113,7 +102,6 @@ const DONE: Record<string, string> = {
   client_updated: "Fiche enregistrée.",
   invited: "E-mail envoyé : le client peut choisir son mot de passe.",
   booking_created: "Réservation enregistrée au nom du client.",
-  accepted: "Accord du client enregistré.",
   redeemed_for_client: "Échange effectué : le bon est ajouté aux bons du client.",
 };
 export const done = (code?: string) => (code ? DONE[code] ?? "Enregistré." : undefined);

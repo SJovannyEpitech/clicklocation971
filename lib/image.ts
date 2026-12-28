@@ -36,20 +36,3 @@ export async function compress(file: File, max = 1600, { quality = 0.82, keepAlp
   if (!blob) throw new Error("Image illisible");
   return blob;
 }
-
-/** Poids maximal d'une photo déposée (après réduction). Le même plafond est posé sur l'espace de stockage. */
-export const MAX_PHOTO_BYTES = 2 * 1024 * 1024;
-/** Poids maximal d'une photo choisie avant réduction : au-delà, le téléphone ou le navigateur sature. */
-export const MAX_PICKED_BYTES = 25 * 1024 * 1024;
-
-/**
- * Type réel d'un fichier d'après ses premiers octets, jamais d'après son nom ni le type annoncé par le navigateur
- * (tous deux falsifiables). Renvoie null si ce n'est ni un JPEG, ni un PNG, ni un WebP.
- */
-export function imageKind(head: Uint8Array): "jpeg" | "png" | "webp" | null {
-  const at = (offset: number, bytes: number[]) => bytes.every((byte, i) => head[offset + i] === byte);
-  if (at(0, [0xff, 0xd8, 0xff])) return "jpeg";
-  if (at(0, [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])) return "png";
-  if (at(0, [0x52, 0x49, 0x46, 0x46]) && at(8, [0x57, 0x45, 0x42, 0x50])) return "webp";
-  return null;
-}

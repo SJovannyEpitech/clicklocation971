@@ -33,7 +33,6 @@ import type Stripe from "stripe";
 const booking = (over: Record<string, unknown> = {}) => ({
   id: "b1",
   user_id: "u1",
-  kind: "service",
   status: "pending",
   date: "2026-12-20",
   total_cents: 12000,

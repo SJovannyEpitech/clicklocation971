@@ -20,7 +20,7 @@ export default function Page() {
       <h2>Ce que nous collectons</h2>
       <ul>
         <li><b>Votre compte</b> : nom, adresse e-mail, téléphone, adresse postale si vous l’indiquez (avec sa position géographique), et mot de passe (conservé chiffré par notre prestataire, jamais lisible). Si vous vous connectez avec Google, nous recevons votre nom et votre e-mail.</li>
-        <li><b>Vos réservations</b> : machine ou prestation, date, téléphone, adresse d’intervention pour un nettoyage à domicile, montant et moyen de paiement.</li>
+        <li><b>Vos réservations</b> : machine, date, téléphone, point de retrait, montant et moyen de paiement.</li>
         <li><b>Les notifications</b> : si vous les activez, l’identifiant technique de votre appareil pour vous envoyer des notifications (réservation confirmée, machine de nouveau disponible).</li>
       </ul>
 

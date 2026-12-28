@@ -38,15 +38,14 @@ import { GET } from "@/app/api/facture/[id]/route";
 const booking = (over: Record<string, unknown> = {}) => ({
   id: "b1",
   user_id: "u1",
-  kind: "service",
   status: "confirmed",
   date: "2026-12-20",
-  items: ["canape"],
+  machine_name: "Kärcher SE",
+  options: [],
   total_cents: 12000,
   payment_method: "card",
   payment_status: "paid",
   stripe_session_id: "cs_1",
-  quote_details: "Canapé 3 places : shampoing et détachage",
   ...over,
 });
 
@@ -59,21 +58,14 @@ describe("facture Stripe", () => {
     m.user = { user: { id: "u1" }, supabase: { from: () => ({ select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: m.booking }) }) }) }) }, profile: { role: "customer" } };
   });
 
-  it("la page de paiement demande une facture et reprend le détail du devis", async () => {
+  it("la page de paiement demande une facture et reprend le détail de la réservation", async () => {
     const url = await checkoutUrl(booking({ stripe_session_id: null }) as never, "client@test.fr");
     expect(url).toBe("https://pay.test/cs_new");
     const params = m.created[0] as { invoice_creation: { enabled: boolean; invoice_data: { metadata: unknown } }; line_items: { price_data: { product_data: { name: string; description: string } } }[] };
     expect(params.invoice_creation.enabled).toBe(true);
     expect(params.invoice_creation.invoice_data.metadata).toEqual({ booking_id: "b1" });
-    // le libellé de l'admin est l'intitulé de la ligne, donc celui de la facture
-    expect(params.line_items[0].price_data.product_data.name).toBe("Canapé 3 places : shampoing et détachage");
+    expect(params.line_items[0].price_data.product_data.name).toBe("Location Kärcher SE");
     expect(params.line_items[0].price_data.product_data.description).toContain("20");
-  });
-
-  it("sans libellé : l'intitulé de la ligne reste celui de la réservation", async () => {
-    await checkoutUrl(booking({ stripe_session_id: null, quote_details: null }) as never, "client@test.fr");
-    const params = m.created[0] as { line_items: { price_data: { product_data: { name: string } } }[] };
-    expect(params.line_items[0].price_data.product_data.name).not.toContain("shampoing");
   });
 
   it("invoiceUrl : PDF prêt, en préparation ou absent", async () => {

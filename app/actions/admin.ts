@@ -5,7 +5,6 @@ import { revalidatePath } from "next/cache";
 import { releaseAlerts } from "@/lib/alerts";
 import { requireAdmin } from "@/lib/auth";
 import { day, euros, title, todayLocal } from "@/lib/format";
-import { purgePhotos } from "@/lib/photos";
 import { notifyUser } from "@/lib/push";
 import { tooMany } from "@/lib/ratelimit";
 import { safeNext, withParam } from "@/lib/redirect";
@@ -16,7 +15,6 @@ import { DESCRIPTION_MAX } from "@/lib/products";
 import { productImage } from "@/lib/product-image";
 
 const NEWS: Record<string, string> = {
-  quote: "Votre devis est prêt : à accepter",
   confirm: "Réservation confirmée",
   complete: "Merci, c’est terminé",
   cancel: "Réservation annulée",
@@ -32,16 +30,11 @@ export async function updateBooking(form: FormData) {
   const id = String(form.get("id"));
   const action = String(form.get("action"));
   const back = safeNext(form.get("back"), "/admin/reservations");
-  const { error } = await supabase.rpc("admin_update_booking", {
-    p_booking: id,
-    p_action: action,
-    p_total_cents: action === "quote" ? cents(form.get("amount")) : null,
-    p_details: action === "quote" ? String(form.get("details") ?? "").replace(/\s+/g, " ").trim().slice(0, 250) || null : null,
-  });
+  const { error } = await supabase.rpc("admin_update_booking", { p_booking: id, p_action: action });
   if (error) redirect(withParam(back, "erreur", error.message));
 
-  // Un devis modifié, une annulation ou un encaissement ferment la page de paiement encore ouverte.
-  if (action === "cancel" || action === "cash_paid" || action === "quote") {
+  // Une annulation ou un encaissement ferment la page de paiement encore ouverte.
+  if (action === "cancel" || action === "cash_paid") {
     const { data } = await supabase.from("bookings").select("stripe_session_id").eq("id", id).maybeSingle();
     await closeCheckout(data?.stripe_session_id);
   }
@@ -50,16 +43,11 @@ export async function updateBooking(form: FormData) {
     const { data: b } = await supabase.from("bookings").select("*").eq("id", id).maybeSingle<Booking>();
     if (b) {
       // Une location annulée libère une machine pour ceux qui attendaient.
-      if (action === "cancel" && b.kind === "rental") after(releaseAlerts);
-      // Prestation terminée : les photos ne servent plus, on les efface du stockage (le rappel quotidien rattrape un échec).
-      if (action === "complete" && b.kind === "service") {
-        const db = adminClient();
-        if (db) after(() => purgePhotos(db, [b]));
-      }
+      if (action === "cancel") after(releaseAlerts);
       after(() =>
         notifyUser(b.user_id, {
           title: NEWS[action],
-          body: `${title(b)} · ${day(b.date)}${action === "quote" ? ` · ${euros(b.total_cents)}` : ""}`,
+          body: `${title(b)} · ${day(b.date)}`,
           url: "/compte",
           tag: `booking-${b.id}`,
         }),

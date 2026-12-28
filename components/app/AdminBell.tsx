@@ -48,7 +48,7 @@ export default function AdminBell({ items }: { items: BellItem[] }) {
       }
     >
       {items.length === 0 ? (
-        <p>Rien pour le moment. Les nouvelles demandes, devis acceptés, paiements et messages apparaîtront ici.</p>
+        <p>Rien pour le moment. Les nouvelles réservations, paiements et annulations apparaîtront ici.</p>
       ) : (
         <>
         <form action={clearNotifications} className="bell__clear">

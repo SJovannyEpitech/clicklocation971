@@ -14,7 +14,7 @@ npm run build
 | Adresse | Rôle |
 | --- | --- |
 | `/` | Site vitrine |
-| `/reserver` | Location d’une machine ou demande de prestation, avec calendrier des disponibilités et alerte « prévenez-moi » |
+| `/reserver` | Location d’une machine, avec calendrier des disponibilités et alerte « prévenez-moi » |
 | `/connexion` | Connexion, inscription, Google, mot de passe oublié |
 | `/compte` | Réservations, historique, prix, paiement, profil, notifications |
 | `/admin` | Réservations et filtres, validation, retraits et retours, clients, stats du mois, disponibilités (calendrier, stock), tarifs |
@@ -51,7 +51,7 @@ Sans clé Stripe, seul le paiement sur place est proposé pour les locations.
 7. **Limites de fréquence** : créer une base Redis sur Upstash (région proche de celle des fonctions Vercel),
    puis renseigner `UPSTASH_REDIS_REST_URL` et `UPSTASH_REDIS_REST_TOKEN` dans Vercel (Production et Preview).
    Les règles sont dans `lib/ratelimit.ts` (connexion, inscription, réinitialisation, réservations, paiements,
-   messages, PDF, factures, notifications). Sans ces variables rien n'est limité ; si Upstash ne répond pas,
+   factures, notifications). Sans ces variables rien n'est limité ; si Upstash ne répond pas,
    les requêtes passent et l'erreur est journalisée. Le webhook Stripe et le cron ne sont pas limités :
    leur signature et leur secret les protègent.
 8. **Protection côté Supabase** (le navigateur appelle aussi Supabase directement avec la clé publique, Upstash ne le voit pas) :
@@ -69,8 +69,7 @@ Paramètres > Facturation la raison sociale, l’adresse et le SIRET, et dans `S
   nom et téléphone suffisent). C'est un vrai compte dont l'e-mail est un identifiant technique `…@clients.clicklocation971.invalid`
   (jamais affiché ; la base le traduit par « aucune adresse »). L'admin réserve en son nom depuis la fiche
   (`/admin/clients/<id>/reserver`) : paiement sur place, code promo et bons du client appliqués, points crédités à
-  l'encaissement, échange de points possible depuis la fiche. Une location saisie par l'admin est confirmée d'office ;
-  pour une prestation, l'admin envoie le devis puis enregistre l'accord du client (« Accord du client reçu »).
+  l'encaissement, échange de points possible depuis la fiche. Une location saisie par l'admin est confirmée d'office.
   Le jour où le client veut son accès : « Accès au compte » sur la fiche. L'admin note son e-mail (son identifiant),
   puis le client fait « Mot de passe oublié » depuis son appareil, ou l'admin lui transmet un lien de connexion
   (valable une heure, un seul usage). Même compte, rien à fusionner. Ces actions demandent `SUPABASE_SERVICE_ROLE_KEY`.
@@ -86,7 +85,7 @@ Paramètres > Facturation la raison sociale, l’adresse et le SIRET, et dans `S
 - **Fidélité** : livrée éteinte (0 point par euro, récompenses masquées). S’active dans Gestion > Fidélité.
 - Une location dure une journée ; le stock des machines et des options se règle dans `/admin/disponibilites`
   (ou `/admin/tarifs`). À 0, plus aucune réservation n’est possible.
-- Le calendrier de `/reserver` vient de la base : l’admin ferme un jour (atelier fermé : locations et prestations),
+- Le calendrier de `/reserver` vient de la base : l’admin ferme un jour (atelier fermé),
   retire une machine ou une option un jour donné, ou ferme une période, dans `/admin/disponibilites`.
   Les réservations déjà prises ne sont jamais annulées automatiquement.
 - Alertes : un client peut demander à être prévenu quand une machine épuisée revient en stock, ou quand une machine
@@ -97,24 +96,14 @@ Paramètres > Facturation la raison sociale, l’adresse et le SIRET, et dans `S
   pour la location du lendemain.
 - Espèces : la réservation attend la confirmation de l’admin. Carte : confirmée au paiement.
   Une machine est retenue 35 minutes pendant le paiement.
-- Prestation : demande sans prix, l’admin envoie un devis, que le client doit **accepter** dans « Mon compte ».
-  Espèces : l’acceptation confirme la prestation aussitôt. Carte : elle ouvre le paiement Stripe, et c’est le
-  paiement validé (webhook ou retour de Stripe) qui confirme. Tant que le devis n’est pas accepté, la prestation
-  reste « en attente » et ni le paiement par carte, ni « Confirmer », ni « Encaissé sur place » ne sont possibles.
-  Le devis porte un montant et un libellé (intitulé de la ligne sur la page de paiement et sur la facture). Chaque devis
-  envoyé a un numéro (`DEV-année-0001`, séquence `quote_number_seq`, un devis modifié reçoit un nouveau numéro) et un PDF
-  téléchargeable avant l'acceptation (`/api/devis/[id]`, généré par `lib/quote-pdf.ts`), valable 30 jours. Les identités
-  du PDF viennent de `lib/legal.ts`.
-  Un devis modifié après acceptation est à accepter de nouveau. Le client qui refuse annule sa demande.
-  Côté admin, « À valider » ne liste que ce qu’il y a à traiter (locations à confirmer, prestations à chiffrer) ;
-  les prestations dont le devis attend le client sont dans la vue « Devis envoyés ». La discussion indique si le
-  dernier devis est accepté ou en attente, et marque les précédents « Remplacé ».
-  La règle « devis accepté » est écrite une fois côté base (`assert_quote_accepted`) et une fois côté interface
-  (`lib/quote.ts`) : les deux changent ensemble. Scénario SQL rejouable sur la base locale :
-  `docker exec -i supabase_db_clicklocation971-local psql -U postgres -v ON_ERROR_STOP=1 < supabase/tests/devis_acceptation.sql`.
+- Prestations à domicile : présentées dans « Contactez-nous » sur l’accueil (`PRESTATIONS` dans `lib/data.ts`), elles se
+  demandent **uniquement par téléphone**. Aucune demande ni devis en ligne, ni saisie dans la gestion. La base garde la
+  structure reprise de SY Wash (tables et fonctions des prestations), mais plus personne ne peut créer de demande ni déposer de
+  photo (migration `202612280001`, vérifiée par `supabase/tests/rls_complet.sql`). Les scénarios SQL qui exercent
+  encore cette logique la rouvrent le temps de leur transaction annulée.
 - Le client annule en ligne tant que rien n’est payé.
-- Une réservation à la fois : un client qui a une location ou une prestation en cours n’en prend pas une autre. Il
-  recommence quand la précédente est **terminée** (machine rendue, prestation réalisée) **et réglée** (carte ou espèces
+- Une réservation à la fois : un client qui a une location en cours n’en prend pas une autre. Il
+  recommence quand la précédente est **terminée** (machine rendue) **et réglée** (carte ou espèces
   enregistrées par l’administrateur), ou annulée. Une location terminée mais pas encore réglée bloque donc toujours :
   l’administrateur doit enregistrer « Paiement sur place ». Une carte jamais payée dont les 35 minutes sont écoulées ne
   compte plus. La règle est écrite une fois, côté base (`has_open_booking`, contrôlée par `check_request` sous verrou) ;
@@ -125,16 +114,11 @@ Paramètres > Facturation la raison sociale, l’adresse et le SIRET, et dans `S
   clé, appelé depuis le navigateur). Les deux se modifient dans « Mon profil » et préremplissent la réservation.
   L’adresse exige la migration `202612130001` : à appliquer avant de déployer. Un compte créé avec Google les renseigne
   dans « Mon profil ».
-- Photos et discussion (prestations) : à la demande, le client joint 3 photos au plus (réduites à 1600 px avant l'envoi,
-  espace privé `prestations`, un dossier par client). L'administrateur les voit dans la fiche de la demande, écrit au
-  client dans une discussion et chiffre avec « Envoyer le devis » : le devis apparaît dans la discussion. Pas de temps
-  réel : la page relit les messages toutes les 8 secondes tant que la discussion est visible, et chaque message envoie
-  une notification à l'autre côté. Une demande annulée ou terminée ferme la discussion.
 - Actualisation : pour un compte connecté, la page affichée se relit sans rechargement à l'arrivée d'une notification,
   au retour dans l'application et toutes les 30 secondes, sauf pendant une saisie (`components/app/AutoRefresh.tsx`).
-- Notifications : chaque événement est signalé à la bonne personne par notification push. Au client : devis prêt,
-  confirmation, annulation, remboursement, message, rappel de la veille. À l'administrateur : nouvelle demande,
-  devis accepté, paiement reçu (webhook Stripe), annulation par le client, message du client.
+- Notifications : chaque événement est signalé à la bonne personne par notification push. Au client :
+  confirmation, annulation, remboursement, rappel de la veille. À l'administrateur : nouvelle réservation,
+  paiement reçu (webhook Stripe), annulation par le client.
   Côté admin, la cloche (à droite des onglets de `/admin`) garde le journal des 30 derniers événements, même si le
   push n'est pas activé : table `admin_notifications` (écrite par `notifyAdmins`, lisible par les admins seulement),
   badge des non lus d'après `profiles.notifications_seen_at` (propre à chaque administrateur, mis à jour à

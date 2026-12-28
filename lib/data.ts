@@ -76,13 +76,8 @@ export const STEPS = [
   { name: "Retour", value: `avant ${HOURS.back}`, text: "Au même endroit, le jour de la location." },
 ];
 
-// Le nettoyage à domicile : rien n'est confirmé avant l'accord du client sur le devis.
-export const SERVICE_STEPS = [
-  { name: "Vous nous montrez", text: "Décrivez ce qui est à nettoyer, joignez une à trois photos et proposez un jour." },
-  { name: "Nous chiffrons", text: "Le devis arrive dans votre compte, avec une discussion pour vos questions." },
-  { name: "Vous décidez", text: "Rien n’est réservé tant que vous n’avez pas accepté le devis." },
-  { name: "Nous nettoyons", text: "Nous venons chez vous au jour convenu." },
-];
+// Prestations à domicile : présentées dans « Contactez-nous » sur l'accueil, demandées uniquement par téléphone.
+export const PRESTATIONS = ["Canapés", "Fauteuils et chaises", "Matelas", "Tapis", "Sièges auto"];
 
 export const FAQ = [
   ["Quand est-ce que je retire la machine ?", `La veille du jour loué, entre ${HOURS.pickup.replace(" à ", " et ")}. La soirée ne vous est pas facturée.`],
@@ -92,5 +87,4 @@ export const FAQ = [
   ["Quelle shampouineuse choisir ?", "La Kärcher SE pour l’entretien régulier. La Puzzi 8/1, professionnelle, pour les taches tenaces et les grandes surfaces."],
   ["Êtes-vous ouverts le week-end et les jours fériés ?", "Oui, tous les jours, week-ends et jours fériés compris."],
   ["Pouvez-vous me livrer ?", `C’est possible. Appelez le ${PHONE} ou écrivez-nous sur WhatsApp avant de réserver.`],
-  ["Pouvez-vous nettoyer à ma place ?", "Oui, nous nettoyons canapés, matelas, tapis et sièges auto à domicile, sur devis. Faites la demande depuis la page Réserver."],
 ];

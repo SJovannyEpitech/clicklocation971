@@ -4,7 +4,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "Click Location 971",
     short_name: "Click Location",
-    description: "Louez du matériel de nettoyage ou demandez un nettoyage à domicile en Guadeloupe.",
+    description: "Louez du matériel de nettoyage à la journée en Guadeloupe.",
     lang: "fr",
     id: "/",
     start_url: "/compte",

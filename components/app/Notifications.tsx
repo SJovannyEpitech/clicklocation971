@@ -73,7 +73,7 @@ export default function Notifications() {
           {state === "ios" && "Sur iPhone : bouton Partager, puis « Sur l’écran d’accueil ». Ouvrez ensuite l’application pour les activer."}
           {state === "denied" && "Elles sont bloquées dans les réglages de votre navigateur."}
           {state === "on" && "Activées sur cet appareil."}
-          {(state === "off" || state === "busy") && "Soyez prévenu de la confirmation, du devis et du rappel de la veille."}
+          {(state === "off" || state === "busy") && "Soyez prévenu de la confirmation et du rappel de la veille."}
           {state === "failed" && "L’activation n’a pas abouti. Réessayez plus tard."}
         </p>
       </div>

@@ -2,7 +2,6 @@
 
 export type StatBooking = {
   month: string; // AAAA-MM de la date de réservation
-  kind: "rental" | "service";
   cancelled: boolean;
   machine: string;
   options: { name: string; price_cents: number }[];
@@ -12,12 +11,12 @@ export type StatBooking = {
   user: string;
   who: string;
 };
-export type StatPayment = { month: string; kind: "rental" | "service"; method: "card" | "cash"; cents: number };
+export type StatPayment = { month: string; method: "card" | "cash"; cents: number };
 
 export type Range = "3" | "6" | "12";
-export type Filters = { range: Range; kind: "all" | "rental" | "service"; method: "all" | "card" | "cash" };
+export type Filters = { range: Range; method: "all" | "card" | "cash" };
 
-export const DEFAULT_FILTERS: Filters = { range: "6", kind: "all", method: "all" };
+export const DEFAULT_FILTERS: Filters = { range: "6", method: "all" };
 
 const pick = <T extends string>(value: string | string[] | undefined, allowed: readonly T[], fallback: T): T =>
   allowed.find((a) => a === value) ?? fallback;
@@ -26,7 +25,6 @@ const pick = <T extends string>(value: string | string[] | undefined, allowed: r
 export function parseFilters(params: Record<string, string | string[] | undefined>): Filters {
   return {
     range: pick(params.range, ["3", "6", "12"], DEFAULT_FILTERS.range),
-    kind: pick(params.kind, ["all", "rental", "service"], DEFAULT_FILTERS.kind),
     method: pick(params.method, ["all", "card", "cash"], DEFAULT_FILTERS.method),
   };
 }
@@ -46,7 +44,6 @@ export type Kpis = {
   cash: number;
   due: number;
   rentals: number;
-  services: number;
   cancelled: number;
   newClients: number;
   /** Encaissement moyen par paiement (centimes), 0 sans paiement. */
@@ -66,8 +63,7 @@ export type Kpis = {
   topMachine: { name: string; count: number } | null;
 };
 
-const matches = (f: Filters, kind: "rental" | "service", method: "card" | "cash") =>
-  (f.kind === "all" || f.kind === kind) && (f.method === "all" || f.method === method);
+const matches = (f: Filters, method: "card" | "cash") => f.method === "all" || f.method === method;
 
 /**
  * KPI de la période. `history` = nombre de mois réellement chargés : la comparaison avec la période précédente
@@ -83,32 +79,29 @@ export function computeKpis(
   const months = new Set(monthsBack(now, count));
   const before = new Set(monthsBack(now, count, count));
 
-  const bk = data.bookings.filter((b) => months.has(b.month) && matches(filters, b.kind, b.method));
+  const bk = data.bookings.filter((b) => months.has(b.month) && matches(filters, b.method));
   const kept = bk.filter((b) => !b.cancelled);
-  const pay = data.payments.filter((p) => months.has(p.month) && matches(filters, p.kind, p.method));
+  const pay = data.payments.filter((p) => months.has(p.month) && matches(filters, p.method));
   const sum = (list: StatPayment[]) => list.reduce((s, p) => s + p.cents, 0);
 
   const revenue = sum(pay);
   const card = sum(pay.filter((p) => p.method === "card"));
-  const rentals = kept.filter((b) => b.kind === "rental");
-
   const perClient = new Map<string, number>();
   for (const b of kept) perClient.set(b.user, (perClient.get(b.user) ?? 0) + 1);
   const repeatClients = [...perClient.values()].filter((n) => n >= 2).length;
 
   const byMachine = new Map<string, number>();
-  for (const b of rentals) if (b.machine) byMachine.set(b.machine, (byMachine.get(b.machine) ?? 0) + 1);
+  for (const b of kept) if (b.machine) byMachine.set(b.machine, (byMachine.get(b.machine) ?? 0) + 1);
   const top = [...byMachine].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "fr"))[0];
 
   const previousRevenue = history >= count * 2
-    ? sum(data.payments.filter((p) => before.has(p.month) && matches(filters, p.kind, p.method)))
+    ? sum(data.payments.filter((p) => before.has(p.month) && matches(filters, p.method)))
     : null;
 
   return {
     revenue, card, cash: revenue - card,
     due: kept.filter((b) => b.unpaid).reduce((s, b) => s + b.total, 0),
-    rentals: rentals.length,
-    services: kept.length - rentals.length,
+    rentals: kept.length,
     cancelled: bk.length - kept.length,
     newClients: [...months].reduce((s, m) => s + (data.newClients[m] ?? 0), 0),
     avgBasket: pay.length ? Math.round(revenue / pay.length) : 0,

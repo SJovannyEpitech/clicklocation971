@@ -1,5 +1,5 @@
 /* Page d'accueil. Jetons et boutons : app/theme.css. */
-/* Bleu lagon et blanc : le haut, le service et le pied sont bleus, le matériel est sur blanc avec des boutons noirs. L'or reste la couleur de la marque. */
+/* Bleu lagon et blanc : le haut, le contact et le pied sont bleus, le matériel est sur blanc avec des boutons noirs. L'or reste la couleur de la marque. */
 html:has(.home) { --ink-0: #042a33; --ink-1: #06333d; --ink-2: #0a414d; --ink-3: #2f6f7a; --steel: #b4cecd; --lagon: #06333d; --deep: #0b0a09; background: var(--ink-0); scrollbar-color: var(--ink-3) var(--ink-0); }
 .home { --gut: clamp(20px, 5vw, 64px); --smoke: var(--steel); --line: #155260; --line-strong: #3a7a85; --btn: #0a414d; min-height: 100svh; background: var(--ink-1); overflow-x: clip; }
 .home :is(h1, h2, h3, h4, p, ul, ol) { margin: 0; }
@@ -103,8 +103,6 @@ html:has(.home) { --ink-0: #042a33; --ink-1: #06333d; --ink-2: #0a414d; --ink-3:
 .need__text h3 { font-size: clamp(26px, 2.4vw, 32px); font-weight: 500; line-height: 1.15; }
 .need__text p { color: var(--smoke); font-size: 17px; line-height: 1.35; }
 .need__go { position: absolute; right: 20px; top: 50%; display: grid; place-items: center; width: 44px; height: 44px; margin-top: -22px; border-radius: 50%; background: var(--btn); color: var(--gold); }
-.need__alt { margin-top: 28px !important; color: var(--smoke); text-align: center; }
-.need__alt .text-link { color: var(--ivory); }
 
 /* Zones blanches : les mêmes jetons, en clair */
 .need, .uni, .places { --ivory: #0b0a09; --smoke: #57544c; --ink-2: #fff; --line: #e4e1da; --line-strong: #cbc7bc; background: #fff; color: var(--deep); }
@@ -181,7 +179,7 @@ html:has(.home) { --ink-0: #042a33; --ink-1: #06333d; --ink-2: #0a414d; --ink-3:
 .eve__btn { background: var(--btn); color: var(--gold); }
 .eve__btn:hover { background: #2a2208; }
 
-/* Points de retrait, sur fond clair : la page respire avant le service à domicile */
+/* Points de retrait, sur fond clair : la page respire avant le contact */
 .places { padding-block: clamp(64px, 8vw, 112px); }
 .places__list { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
 .places__list li { display: grid; align-content: start; gap: 8px; padding: 32px; border: 1px solid var(--line); border-radius: 20px; background: var(--ink-2); }
@@ -193,20 +191,14 @@ html:has(.home) { --ink-0: #042a33; --ink-1: #06333d; --ink-2: #0a414d; --ink-3:
 .places__links .text-link { display: inline-flex; align-items: center; min-height: 44px; }
 .places__more { margin-top: 32px !important; }
 
-/* Nettoyage à domicile */
-.service { padding-block: clamp(64px, 8vw, 112px); }
-.service__grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px clamp(32px, 8vw, 120px); align-items: start; }
-.service__grid > div > p { max-width: 46ch; margin-top: 20px; color: var(--smoke); }
-.service__steps { display: grid; gap: 18px; margin-top: 32px !important; counter-reset: pas; }
-.service__steps li { position: relative; min-height: 40px; padding-left: 56px; color: var(--smoke); counter-increment: pas; }
-.service__steps li::before { content: counter(pas); position: absolute; left: 0; top: 2px; display: grid; place-items: center; width: 38px; height: 38px; border: 1px solid var(--gold); border-radius: 50%; color: var(--gold); font: 500 19px/1 var(--font-figure); }
-.service__steps b { display: block; color: var(--ivory); font-weight: 500; }
-.service h3 { margin-bottom: 16px; color: var(--smoke); font-size: 19px; font-weight: 400; }
-.service__items { display: grid; gap: 10px; }
-.service__items a { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 18px 24px; border: 1px solid var(--line); border-radius: 16px; background: var(--ink-2); color: var(--ivory); font-size: clamp(21px, 2vw, 28px); line-height: 1.2; text-decoration: none; transition: border-color .2s, color .2s; }
-.service__items svg { flex: none; color: var(--gold); transition: translate .3s var(--ease); }
-.service__items a:hover, .service__items a:focus-visible { border-color: var(--gold); color: var(--gold); }
-.service__items a:hover svg { translate: 4px 0; }
+/* Contactez-nous : les prestations, demandées par téléphone seulement */
+.contact { padding-block: clamp(64px, 8vw, 112px); }
+.contact__grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px clamp(32px, 8vw, 120px); align-items: start; }
+.contact__grid p { max-width: 46ch; margin-top: 20px; color: var(--smoke); }
+.contact__grid p.contact__only { color: var(--ivory); }
+.contact .btn { margin-top: 28px; }
+.contact h3 { margin-bottom: 8px; color: var(--smoke); font-size: 19px; font-weight: 400; }
+.contact__items li { padding: 16px 0; border-bottom: 1px solid var(--line); font-size: clamp(21px, 2vw, 28px); line-height: 1.2; }
 
 /* Pied de page */
 .foot { padding: 56px 0 40px; background: var(--ink-0); }
@@ -264,7 +256,7 @@ html:has(.home) { --ink-0: #042a33; --ink-1: #06333d; --ink-2: #0a414d; --ink-3:
   .axis__night { min-height: 150px; align-content: center !important; }
   .axis__day { min-height: 150px; }
   .axis li.axis__back { margin-top: -30px; }
-  .places__list, .service__grid { grid-template-columns: minmax(0, 1fr); }
+  .places__list, .contact__grid { grid-template-columns: minmax(0, 1fr); }
   .foot__grid { grid-template-columns: 1fr 1fr; }
   .foot__brand { grid-column: 1 / -1; }
 }
@@ -278,7 +270,7 @@ html:has(.home) { --ink-0: #042a33; --ink-1: #06333d; --ink-2: #0a414d; --ink-3:
   .hero__media :is(img, video) { object-position: 50% 50%; }
   .hero__grid { padding-bottom: calc(108px + env(safe-area-inset-bottom)); }
   .places__list li { padding: 24px; }
-  .eve__btn { width: 100%; }
+  .eve__btn, .contact .btn { width: 100%; }
   .foot { padding-bottom: calc(112px + env(safe-area-inset-bottom)); }
   .dock { position: fixed; inset: auto 0 0; z-index: 30; display: flex; gap: 10px; padding: 10px var(--gut) calc(10px + env(safe-area-inset-bottom)); background: var(--ink-0); border-top: 1px solid var(--line); }
   .dock .btn--primary { flex: 1; }
@@ -297,7 +289,7 @@ html:has(.home) { --ink-0: #042a33; --ink-1: #06333d; --ink-2: #0a414d; --ink-3:
 /* Les blocs arrivent en montant d'un cran quand on les atteint, là où le navigateur sait suivre le défilement */
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    .uni .head, .eve h2, .axis li, .places__list li, .service__grid > *, .foot__grid > * { animation: reveal linear both; animation-timeline: view(); animation-range: entry 0% entry 40%; }
+    .uni .head, .eve h2, .axis li, .places__list li, .contact__grid > *, .foot__grid > * { animation: reveal linear both; animation-timeline: view(); animation-range: entry 0% entry 40%; }
   }
 }
 @keyframes reveal { from { opacity: 0; translate: 0 36px; } }

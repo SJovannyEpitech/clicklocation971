@@ -35,7 +35,6 @@ import { refundBooking } from "@/app/actions/admin";
 const booking = (over: Record<string, unknown> = {}) => ({
   id: "b1",
   user_id: "u1",
-  kind: "rental",
   machine_name: "Kärcher SE 4001",
   date: "2026-12-20",
   total_cents: 3500,

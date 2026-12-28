@@ -12,10 +12,9 @@ export type CouponCheck = { ok: true; discountCents: number; type: DiscountType;
 
 /**
  * Aperçu d'un code dans le formulaire de réservation. Rien n'est réservé : c'est la base qui calcule la remise
- * définitive à la création de la réservation (ou, pour une prestation, au devis).
- * `subtotalCents` vide : prestation, dont le prix n'est pas encore connu.
+ * définitive à la création de la réservation.
  */
-export async function checkCoupon(code: string, subtotalCents: number | null, clientId?: string): Promise<CouponCheck> {
+export async function checkCoupon(code: string, subtotalCents: number, clientId?: string): Promise<CouponCheck> {
   const { supabase, user } = await getSession();
   if (!user) return { ok: false, error: message("not_authenticated") };
   const typed = String(code ?? "").trim().slice(0, 40);

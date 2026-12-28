@@ -9,9 +9,9 @@ import TopBar from "@/components/TopBar";
 import { businessJsonLd, catalogJsonLd, websiteJsonLd } from "@/lib/business";
 import { homeMachines, homeOptions, type HomeMachine, type HomeOption } from "@/lib/catalog";
 import {
-  BOOKING, CTA, EMAIL, FACEBOOK, HOURS, INSTAGRAM, OPTIONS, PHONE, PICKUP_POINTS, REVIEWS, SERVICE_STEPS, TEL, UNIVERSES, WHATSAPP,
+  BOOKING, CTA, EMAIL, FACEBOOK, HOURS, INSTAGRAM, OPTIONS, PHONE, PICKUP_POINTS, PRESTATIONS, REVIEWS, TEL, UNIVERSES, WHATSAPP,
 } from "@/lib/data";
-import { firstRentalDay, ITEMS, shortDay } from "@/lib/format";
+import { firstRentalDay, shortDay } from "@/lib/format";
 import { LEGAL_LINKS } from "@/lib/legal";
 import "@/app/home.css";
 
@@ -21,7 +21,7 @@ const NAV = [
   ["#machines", "Machines"],
   ["#veille", "Retrait la veille"],
   ["#retrait", "Où retirer"],
-  ["#domicile", "Nettoyage à domicile"],
+  ["#contact", "Contactez-nous"],
 ];
 
 /** Un nombre reste sur la même ligne que son unité : « 150 bars », « 16 m ». */
@@ -50,6 +50,7 @@ const PLUS = "M12 4v16M4 12h16";
 const DOWN = "M12 5v14M6 13l6 6 6-6";
 const CHECK = "M5 12.5l4.5 4.5L19 7.5";
 const RIGHT = "M5 12h14M13 6l6 6-6 6";
+const CALL = "M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2";
 
 function UniverseSection({ id, title, text, machines, options }: Universe) {
   // Un accessoire qui ne se loue pas seul part avec la première machine qui l'accepte.
@@ -181,7 +182,6 @@ export default async function Home() {
                   </li>
                 ))}
               </ul>
-              <p className="need__alt">Vous préférez qu’on le fasse pour vous ? <a className="text-link" href="#domicile">Demandez un devis à domicile</a></p>
             </div>
           </section>
           {universes.map((u) => <UniverseSection key={u.id} {...u} />)}
@@ -225,21 +225,18 @@ export default async function Home() {
           </div>
         </section>
 
-        <section className="service" id="domicile" aria-labelledby="domicile-h">
-          <div className="wrap service__grid">
+        <section className="contact" id="contact" aria-labelledby="contact-h">
+          <div className="wrap contact__grid">
             <div>
-              <h2 id="domicile-h">Pas envie de frotter ? On passe chez vous</h2>
-              <p>Une tache qui résiste, une odeur qui reste, un matelas à rafraîchir : montrez-nous, nous vous envoyons un devis.</p>
-              <ol className="service__steps">
-                {SERVICE_STEPS.map((s) => <li key={s.name}><b>{s.name}</b>{s.text}</li>)}
-              </ol>
+              <h2 id="contact-h">Contactez-nous</h2>
+              <p>Pas envie de frotter ? Nous proposons aussi des prestations : nous venons nettoyer chez vous.</p>
+              <p className="contact__only">Les prestations se demandent uniquement par téléphone.</p>
+              <a className="btn btn--primary" href={TEL}><Icon d={CALL} />Appeler le {PHONE}</a>
             </div>
             <div>
-              <h3>Qu’est-ce qu’on nettoie ?</h3>
-              <ul className="service__items">
-                {Object.entries(ITEMS).filter(([id]) => id !== "autre").map(([id, label]) => (
-                  <li key={id}><a href={`${BOOKING}?type=prestation&items=${id}`}>{label}<Icon d="M5 12h14M13 6l6 6-6 6" size={24} /></a></li>
-                ))}
+              <h3>Ce que nous nettoyons</h3>
+              <ul className="contact__items">
+                {PRESTATIONS.map((item) => <li key={item}>{item}</li>)}
               </ul>
             </div>
           </div>
@@ -250,7 +247,7 @@ export default async function Home() {
         <div className="wrap foot__grid">
           <div className="foot__brand">
             <img src="/logo.png" alt="Click Location 971" width={132} height={132} loading="lazy" />
-            <p>Location de matériel de nettoyage et nettoyage à domicile en Guadeloupe.</p>
+            <p>Location de matériel de nettoyage en Guadeloupe.</p>
           </div>
           <div>
             <h2>Nous joindre</h2>

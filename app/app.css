@@ -141,9 +141,6 @@ td .tag { margin-left: 8px; }
 .booking__body { display: grid; gap: 10px; padding-top: 10px; }
 .aquote { display: flex; flex-wrap: wrap; gap: 8px; width: 100%; }
 .app .aquote input[type="number"] { width: 140px; min-height: 36px; }
-.aquote__field { flex: 1 1 100%; display: grid; gap: 4px; }
-.aquote__field span { font-size: 14px; font-weight: 500; }
-.aquote textarea { width: 100%; resize: vertical; }
 
 .astats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 0; }
 .astats > div { padding: 14px 16px; border-radius: var(--r); background: var(--card); border: 1px solid var(--line); }
@@ -338,8 +335,7 @@ td .tag { margin-left: 8px; }
 .sheet select { box-sizing: border-box; width: 100%; min-height: 48px; padding: 10px 12px; border: 1px solid var(--line-strong); border-radius: var(--r); background: var(--card); color: inherit; font: 16px/1.4 var(--font-text); }
 .sheet .booking { padding: 0; border: 0; background: none; }
 .sheet .booking header h3 { margin: 0; }
-.sheet .booking__actions .aquote { flex: 1 1 100%; }
-.sheet .booking__actions form:not(.aquote) { flex: 1 1 auto; }
+.sheet .booking__actions form { flex: 1 1 auto; }
 .sheet .booking__actions .btn { width: 100%; }
 
 /* Pages légales */
@@ -349,34 +345,6 @@ td .tag { margin-left: 8px; }
 .legal a { color: inherit; text-underline-offset: 4px; }
 .legal-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 16px; margin-top: 32px; font-size: 14px; color: var(--p-muted); }
 .legal-links a { color: inherit; text-underline-offset: 4px; }
-
-/* Photos des prestations */
-.photos { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
-.photos li { position: relative; width: 88px; height: 88px; }
-.photos img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: var(--r); border: 1px solid var(--line); background: var(--card); }
-.photos__x { position: absolute; top: -6px; right: -6px; width: 26px; height: 26px; border: 0; border-radius: 50%; background: var(--p-ink); color: #000; font-size: 16px; line-height: 1; cursor: pointer; }
-.photos__add, .photos__wait { display: grid; place-items: center; width: 88px; height: 88px; border: 1.5px dashed var(--line-strong); border-radius: var(--r); background: var(--card); color: var(--p-muted); font-size: 28px; cursor: pointer; }
-.photos__wait { align-content: center; justify-items: center; gap: 6px; font-size: 13px; cursor: default; }
-.photos__add input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
-.picker { border: 0; padding: 0; margin: 0; min-width: 0; }
-.picker legend { font-weight: 500; padding: 0; margin-bottom: 6px; }
-
-/* Discussion */
-.chat { display: grid; gap: 10px; padding: 12px; border: 1px solid var(--line); border-radius: var(--r); background: var(--card); }
-.chat__list { display: grid; gap: 8px; max-height: 280px; margin: 0; padding: 0; overflow-y: auto; list-style: none; }
-.chat__msg { display: grid; gap: 2px; justify-self: start; max-width: 85%; padding: 8px 12px; border-radius: var(--r) 14px 14px 4px; background: var(--p-surface); }
-.chat__msg p { overflow-wrap: anywhere; white-space: pre-wrap; }
-.chat__msg small { color: var(--p-muted); font-size: 12px; }
-.chat__msg--me { justify-self: end; border-radius: var(--r) 14px 4px 14px; background: var(--p-accent); color: var(--p-accent-ink); }
-.chat__msg--me small { color: inherit; opacity: .7; }
-.chat__msg--quote { border: 1.5px solid var(--p-ink); }
-.chat__msg--quote p { display: grid; }
-.chat__msg--quote strong { font-size: 20px; }
-.chat__msg--old strong { text-decoration: line-through; opacity: .6; }
-.chat__empty { color: var(--p-muted); font-size: 14px; }
-.chat__form { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: end; }
-.chat__form textarea { width: 100%; resize: vertical; }
-.chat__form .alert { grid-column: 1 / -1; }
 
 /* Produits : cartes, photo et formulaire d'ajout */
 .rate { position: relative; }
@@ -479,7 +447,7 @@ details[open] > summary.btn { margin-bottom: 12px; }
 
 /* Texte secondaire posé sur le doré */
 .switch small { color: var(--p-muted); }
-.switch input:checked + span small, .chat__msg--me small, .coupon__chip:hover span { color: inherit; }
+.switch input:checked + span small, .coupon__chip:hover span { color: inherit; }
 /* Rappel du retrait et du retour sous le calendrier */
 .slot { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; margin: 0; border: 1px solid var(--line-strong); border-radius: var(--r); background: var(--line-strong); overflow: hidden; }
 .slot > div { padding: 12px 14px; background: var(--card); }
