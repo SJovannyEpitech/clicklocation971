@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="supported-color-schemes" content="dark">
+  <title>Confirmez votre adresse e-mail</title>
+</head>
+<body style="margin:0;padding:0;background-color:#042a33;">
+  <div style="display:none;max-height:0;overflow:hidden;opacity:0;mso-hide:all;">Un clic et votre compte Click Location 971 est prêt.</div>
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" bgcolor="#042a33" style="background-color:#042a33;">
+    <tr>
+      <td align="center" style="padding:24px 12px;">
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" bgcolor="#06333d" style="max-width:520px;background-color:#06333d;border:1px solid #155260;border-radius:12px;">
+          <tr>
+            <td align="center" bgcolor="#06333d" style="padding:28px 24px 24px;border-top:4px solid #f0cc42;border-radius:12px 12px 0 0;background-color:#06333d;background-image:linear-gradient(#06333d,#06333d);">
+              <a href="{{ .SiteURL }}" target="_blank"><img src="{{ .SiteURL }}/logo.png" width="152" height="152" alt="Click Location 971" style="display:block;width:152px;height:152px;border:0;font:600 20px Jost,Futura,'Century Gothic',-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#f0cc42;"></a>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:28px 32px 8px;">
+              <h1 style="margin:0 0 16px;font:500 24px/1.3 Jost,Futura,'Century Gothic',-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#f6f0df;text-align:center;">Bienvenue chez Click Location&nbsp;971</h1>
+              <p style="margin:0 0 16px;font:16px/1.6 Jost,Futura,'Century Gothic',-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#f6f0df;">Plus qu'une étape&nbsp;: confirmez votre adresse e-mail pour activer votre compte et réserver votre matériel.</p>
+              <table role="presentation" cellspacing="0" cellpadding="0" border="0" align="center" style="margin:8px auto 24px;">
+                <tr>
+                  <td align="center" bgcolor="#f0cc42" style="border-radius:999px;background-color:#f0cc42;">
+                    <a href="{{ .RedirectTo }}&amp;token_hash={{ .TokenHash }}" target="_blank" style="display:inline-block;padding:15px 32px;font:600 16px/1.2 Jost,Futura,'Century Gothic',-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#000000;text-decoration:none;border-radius:999px;">Confirmer mon adresse</a>
+                  </td>
+                </tr>
+              </table>
+              <p style="margin:0 0 16px;font:13px/1.6 Jost,Futura,'Century Gothic',-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#b4cecd;">Le bouton ne fonctionne pas&nbsp;? Copiez ce lien dans votre navigateur&nbsp;:<br><a href="{{ .RedirectTo }}&amp;token_hash={{ .TokenHash }}" style="color:#b4cecd;word-break:break-all;">{{ .RedirectTo }}&amp;token_hash={{ .TokenHash }}</a></p>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:16px 32px 24px;border-top:1px solid #155260;">
+              <p style="margin:0;font:13px/1.5 Jost,Futura,'Century Gothic',-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#b4cecd;">Ce lien ne sert qu'une fois et expire rapidement. Vous n'avez pas créé de compte&nbsp;? Ignorez cet e-mail.</p>
+            </td>
+          </tr>
+        </table>
+        <p style="margin:16px 0 0;font:12px/1.5 Jost,Futura,'Century Gothic',-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#b4cecd;">Click Location 971 · Baie-Mahault · <a href="{{ .SiteURL }}" style="color:#b4cecd;">Voir le site</a></p>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>
