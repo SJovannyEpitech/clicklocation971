@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { releaseAlerts } from "@/lib/alerts";
 import { parseCoords } from "@/lib/address";
+import { mailCustomer } from "@/lib/booking-mails";
 import { requireUser } from "@/lib/auth";
 import { pickupPoint } from "@/lib/data";
 import { message } from "@/lib/errors";
@@ -74,6 +75,7 @@ export async function createBooking(_: BookingState, form: FormData): Promise<Bo
         tag: `new-${booking.id}`,
       }),
     );
+    after(() => mailCustomer(booking, "new"));
   }
   revalidatePath("/compte");
 
@@ -108,6 +110,7 @@ export async function cancelBooking(form: FormData) {
         tag: `cancel-${id}`,
       }),
     );
+    after(() => mailCustomer(booking, "cancelled"));
   }
   revalidatePath("/compte");
   redirect("/compte");

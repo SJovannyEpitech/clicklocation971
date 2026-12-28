@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { adminClient } from "@/lib/supabase/admin";
 import { releaseAlerts } from "@/lib/alerts";
+import { mailCustomer } from "@/lib/booking-mails";
 import { notifyUser } from "@/lib/push";
 import { HOURS, pickupPoint } from "@/lib/data";
 import { title, todayLocal } from "@/lib/format";
@@ -30,6 +31,7 @@ export async function GET(request: Request) {
       url: "/compte",
       tag: `reminder-${b.id}`,
     });
+    await mailCustomer(b, "reminder");
   }
   // Filet de sécurité : une réservation carte non payée libère sa machine sans qu'aucune action ne l'annonce.
   const released = await releaseAlerts();

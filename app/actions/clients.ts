@@ -1,15 +1,19 @@
 "use server";
+import { after } from "next/server";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { parseCoords } from "@/lib/address";
 import { requireAdmin } from "@/lib/auth";
+import { mailCustomer } from "@/lib/booking-mails";
 import { accessOf, isEmail, isPlaceholderEmail, placeholderEmail, UUID } from "@/lib/clients";
 import { message } from "@/lib/errors";
+import { mailEnabled } from "@/lib/mail";
 import { formatPhone } from "@/lib/phone";
 import { tooMany } from "@/lib/ratelimit";
 import { withParam } from "@/lib/redirect";
 import { siteUrl } from "@/lib/site";
 import { adminClient } from "@/lib/supabase/admin";
+import type { Booking } from "@/lib/types";
 
 // Fiches clients créées par l'administrateur pour des personnes sans ordinateur ni smartphone, et réservations saisies
 // en leur nom. Créer ou modifier un compte demande la clé serveur ; les réservations passent par les fonctions de la base,
@@ -155,7 +159,7 @@ export async function createBookingForClient(_: BookingState, form: FormData): P
   if (await tooMany("createBooking", user.id)) return { error: message("rate_limited") };
 
   const coupon = text(form, "coupon").slice(0, 40);
-  const { error } = await supabase.rpc("admin_create_rental", {
+  const { data: created, error } = await supabase.rpc("admin_create_rental", {
     p_user: id,
     p_date: text(form, "date") || null,
     p_phone: text(form, "phone"),
@@ -166,6 +170,11 @@ export async function createBookingForClient(_: BookingState, form: FormData): P
     p_pickup: text(form, "pickup") || null,
   });
   if (error) return { error: forClient(error.message) };
+  // Le client est prévenu par e-mail (rien ne part s'il n'a pas d'adresse).
+  if (mailEnabled()) {
+    const { data: booking } = await supabase.from("bookings").select("*").eq("id", created as string).maybeSingle<Booking>();
+    if (booking) after(() => mailCustomer(booking, "new"));
+  }
 
   revalidatePath("/admin", "layout");
   redirect(withParam(clientPage(id), "ok", "booking_created"));

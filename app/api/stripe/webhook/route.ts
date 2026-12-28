@@ -1,10 +1,10 @@
 import { NextResponse } from "next/server";
 import type Stripe from "stripe";
-import { disputeOpened, markRefunded, paymentFailed, refundFailed, stripe, syncCheckout } from "@/lib/stripe";
+import { disputeOpened, markRefunded, paymentAbandoned, paymentFailed, refundFailed, stripe, syncCheckout } from "@/lib/stripe";
 import { adminClient } from "@/lib/supabase/admin";
 
 // Événements à activer dans Stripe : checkout.session.completed, checkout.session.async_payment_succeeded,
-// charge.refunded, payment_intent.payment_failed, refund.failed, charge.dispute.created.
+// checkout.session.expired, charge.refunded, payment_intent.payment_failed, refund.failed, charge.dispute.created.
 export async function POST(request: Request) {
   const api = stripe();
   const secret = process.env.STRIPE_WEBHOOK_SECRET;
@@ -21,6 +21,8 @@ export async function POST(request: Request) {
   try {
     if (event.type === "checkout.session.completed" || event.type === "checkout.session.async_payment_succeeded") {
       await syncCheckout(event.data.object.id);
+    } else if (event.type === "checkout.session.expired") {
+      await paymentAbandoned(event.data.object);
     } else if (event.type === "charge.refunded") {
       const charge = event.data.object;
       const intent = typeof charge.payment_intent === "string" ? charge.payment_intent : charge.payment_intent?.id;

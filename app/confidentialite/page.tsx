@@ -26,8 +26,8 @@ export default function Page() {
 
       <h2>Pourquoi, et sur quelle base</h2>
       <ul>
-        <li>Exécuter votre réservation, la payer, la rembourser et vous contacter à son sujet : c’est l’exécution du contrat.</li>
-        <li>Vous prévenir quand une machine revient en stock ou vous envoyer des rappels : c’est votre consentement, retiré quand vous le souhaitez.</li>
+        <li>Exécuter votre réservation, la payer, la rembourser et vous contacter à son sujet, y compris par e-mail (confirmation, rappel de la veille, paiement non terminé) : c’est l’exécution du contrat.</li>
+        <li>Vous prévenir quand une machine revient en stock ou vous envoyer des notifications : c’est votre consentement, retiré quand vous le souhaitez.</li>
         <li>Respecter nos obligations comptables : les justificatifs de paiement sont conservés dix ans.</li>
       </ul>
 
@@ -36,6 +36,7 @@ export default function Page() {
       <ul>
         <li>Supabase : base de données et connexion.</li>
         <li>Vercel : hébergement du site.</li>
+        <li>Brevo : envoi des e-mails.</li>
         <li>Stripe : paiement par carte. Vos numéros de carte ne passent jamais par nos serveurs.</li>
         <li>Géoplateforme (IGN, service public) : propose les adresses pendant la saisie. Elle reçoit le texte tapé dans le champ « Adresse ».</li>
         <li>Google : seulement si vous choisissez de vous connecter avec Google.</li>

@@ -2,8 +2,9 @@ import "server-only";
 import Stripe from "stripe";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { adminClient } from "@/lib/supabase/admin";
+import { mailCustomer } from "@/lib/booking-mails";
 import { siteUrl } from "@/lib/site";
-import { day, euros, title } from "@/lib/format";
+import { day, euros, title, todayLocal } from "@/lib/format";
 import { notifyAdmins, notifyUser } from "@/lib/push";
 import type { Booking } from "@/lib/types";
 
@@ -116,6 +117,8 @@ export async function syncCheckout(sessionId: string) {
     url: "/compte",
     tag: `booking-${id}`,
   });
+  const paid: Booking = { ...booking, payment_status: "paid", payment_method: "card", status: matches && booking.status === "pending" ? "confirmed" : booking.status };
+  await mailCustomer(paid, "paid");
   return true;
 }
 
@@ -195,6 +198,30 @@ export async function paymentFailed(intent: Stripe.PaymentIntent) {
     url: "/compte",
     tag: `booking-${id}`,
   });
+}
+
+/**
+ * Page de paiement expirée sans paiement (événement checkout.session.expired, 31 minutes après son ouverture) :
+ * le client a commencé à payer sans terminer. On l'invite à reprendre.
+ */
+export async function paymentAbandoned(session: Stripe.Checkout.Session) {
+  const id = session.metadata?.booking_id;
+  const db = adminClient();
+  if (!id || !db || session.payment_status === "paid") return;
+  // Une page que nous fermons nous-mêmes (remplacée, annulation, encaissement) expire avant son échéance : rien à relancer.
+  if (session.expires_at * 1000 > Date.now() + 60_000) return;
+  const booking = await bookingBy(db, { id });
+  if (!booking || booking.stripe_session_id !== session.id || booking.payment_status !== "unpaid") return;
+  // Plus payable : annulée, terminée, ou jour passé.
+  if (booking.status === "cancelled" || booking.status === "completed") return;
+  if (booking.status !== "picked_up" && booking.date < todayLocal()) return;
+  await notifyUser(booking.user_id, {
+    title: "Paiement non terminé",
+    body: `${title(booking)} · ${day(booking.date)} · ${euros(booking.total_cents)}`,
+    url: "/compte",
+    tag: `booking-${id}`,
+  });
+  await mailCustomer(booking, "unfinished");
 }
 
 /**

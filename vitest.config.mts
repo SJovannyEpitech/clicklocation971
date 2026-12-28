@@ -16,6 +16,6 @@ export default defineConfig({
     // Les tests ne dépendent pas de l'environnement : sur Vercel Upstash et la clé serveur Supabase sont configurés, et un
     // test sans mock appellerait le vrai Redis ou contrôlerait de vraies photos.
     // Un test qui a besoin d'une valeur la remet lui-même avec vi.stubEnv.
-    env: { UPSTASH_REDIS_REST_URL: "", UPSTASH_REDIS_REST_TOKEN: "", KV_REST_API_URL: "", KV_REST_API_TOKEN: "", SUPABASE_SERVICE_ROLE_KEY: "" },
+    env: { UPSTASH_REDIS_REST_URL: "", UPSTASH_REDIS_REST_TOKEN: "", KV_REST_API_URL: "", KV_REST_API_TOKEN: "", SUPABASE_SERVICE_ROLE_KEY: "", BREVO_API_KEY: "" },
   },
 });

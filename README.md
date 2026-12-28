@@ -41,7 +41,8 @@ npm run build
    Supabase > Authentication > Providers > Google.
 6. **Stripe** : renseigner `STRIPE_SECRET_KEY` et `SUPABASE_SERVICE_ROLE_KEY`. Webhook vers
    `/api/stripe/webhook` (`checkout.session.completed`, `checkout.session.async_payment_succeeded`,
-   `charge.refunded`). En local :
+   `checkout.session.expired`, `charge.refunded`, `payment_intent.payment_failed`, `refund.failed`,
+   `charge.dispute.created`). En local :
    ```bash
    stripe listen --forward-to localhost:3971/api/stripe/webhook
    ```
@@ -127,6 +128,11 @@ Paramètres > Facturation la raison sociale, l’adresse et le SIRET, et dans `S
   appareil abonné, relus à chaque retour par `/api/badge`), les notifications non vues pour un client (effacée et
   notifications fermées à l’ouverture). Android n’affiche que son propre point.
   Droits rejouables : `docker exec -i supabase_db_clicklocation971-local psql -U postgres -v ON_ERROR_STOP=1 < supabase/tests/cloche_admin.sql`.
+- E-mails (Brevo : `BREVO_API_KEY`, `MAIL_FROM`, voir `.env.example`) : au client seulement, réservation
+  enregistrée, confirmation, annulation, paiement reçu, rappel le jour du retrait (réservations confirmées, via
+  `/api/cron/rappels`) et paiement non terminé (événement Stripe `checkout.session.expired`). L'entreprise ne reçoit
+  aucun e-mail : elle suit tout dans `/admin`. Une fiche client sans adresse ne reçoit rien. Envoi au mieux : un
+  échec est journalisé et n'est pas retenté.
 - Remboursement : le bouton « Rembourser » (carte, remboursement total chez Stripe) ou « Espèces rendues » apparaît
   sur toute réservation payée, dans `/admin/reservations` et la fiche client. Il ne change pas l'état de la
   réservation : annuler et rembourser sont deux actions. Il exige `SUPABASE_SERVICE_ROLE_KEY` ; un remboursement

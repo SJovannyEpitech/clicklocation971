@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { releaseAlerts } from "@/lib/alerts";
 import { requireAdmin } from "@/lib/auth";
+import { mailCustomer, type CustomerMail } from "@/lib/booking-mails";
 import { day, euros, title, todayLocal } from "@/lib/format";
 import { notifyUser } from "@/lib/push";
 import { tooMany } from "@/lib/ratelimit";
@@ -19,6 +20,9 @@ const NEWS: Record<string, string> = {
   complete: "Merci, c’est terminé",
   cancel: "Réservation annulée",
 };
+
+// Les mêmes nouvelles par e-mail, sauf la fin, signalée par la seule notification.
+const MAILS: Record<string, CustomerMail> = { confirm: "confirmed", cancel: "cancelled" };
 
 const cents = (value: FormDataEntryValue | null) => {
   const amount = Number(String(value ?? "").replace(",", "."));
@@ -56,6 +60,7 @@ export async function updateBooking(form: FormData) {
           tag: `booking-${b.id}`,
         }),
       );
+      if (MAILS[action]) after(() => mailCustomer(b, MAILS[action]));
     }
   }
   revalidatePath("/admin", "layout");
