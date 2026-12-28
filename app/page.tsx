@@ -49,6 +49,7 @@ function Icon({ d, size = 20 }: { d: string; size?: number }) {
 const PLUS = "M12 4v16M4 12h16";
 const DOWN = "M12 5v14M6 13l6 6 6-6";
 const CHECK = "M5 12.5l4.5 4.5L19 7.5";
+const RIGHT = "M5 12h14M13 6l6 6-6 6";
 
 function UniverseSection({ id, title, text, machines, options }: Universe) {
   // Un accessoire qui ne se loue pas seul part avec la première machine qui l'accepte.
@@ -76,7 +77,7 @@ function UniverseSection({ id, title, text, machines, options }: Universe) {
                 <div className="card__body">
                   <h3>{glue(m.name)}</h3>
                   {m.use && <p>{m.use}</p>}
-                  <span className="btn btn--primary btn--sm">Choisir mon jour</span>
+                  <span className="card__go"><Icon d={RIGHT} /></span>
                 </div>
               </a>
             </li>
