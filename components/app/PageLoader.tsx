@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { LoadingPill } from "@/components/app/LinkLoader";
+import { CenterLoader } from "@/components/app/LinkLoader";
 
 /** Vrai si ce clic va charger une autre page du site (et non une ancre, un fichier ou un autre onglet). */
 function leavesPage(e: MouseEvent) {
@@ -29,11 +29,11 @@ export default function PageLoader() {
       window.removeEventListener("pageshow", reset);
     };
   }, []);
-  // Chargement interrompu : la pastille ne reste pas indéfiniment.
+  // Chargement interrompu : le loader ne reste pas indéfiniment.
   useEffect(() => {
     if (!loading) return;
     const timer = setTimeout(() => setLoading(false), 15_000);
     return () => clearTimeout(timer);
   }, [loading]);
-  return loading ? <LoadingPill /> : null;
+  return loading ? <CenterLoader /> : null;
 }
