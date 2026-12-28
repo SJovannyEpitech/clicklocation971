@@ -17,7 +17,7 @@ export default async function Page({ searchParams }: { searchParams: Search }) {
   const type = emailLinkType(rawType);
   const copy = EMAIL_LINKS[type];
   return (
-    <Shell>
+    <Shell lagon>
       <div className="auth">
         <h1>{copy.title}</h1>
         {tokenHash ? (

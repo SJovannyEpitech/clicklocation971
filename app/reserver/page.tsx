@@ -39,7 +39,7 @@ export default async function Page({ searchParams }: { searchParams: Search }) {
   const date = /^\d{4}-\d{2}-\d{2}$/.test(one("date")) && one("date") >= today && one("date") <= last ? one("date") : "";
 
   return (
-    <Shell>
+    <Shell lagon>
       <JsonLd data={breadcrumbJsonLd("Réserver", "/reserver")} />
       <h1>Réserver</h1>
       {machines.error || options.error ? (

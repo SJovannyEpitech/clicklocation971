@@ -30,7 +30,7 @@ export default async function Page({ searchParams }: { searchParams: Search }) {
   const to = (m: string) => `/connexion?mode=${m}&next=${encodeURIComponent(next)}`;
 
   return (
-    <Shell>
+    <Shell lagon>
       <div className="auth">
         <h1>{mode === "inscription" ? "Créer un compte" : mode === "oubli" ? "Mot de passe oublié" : "Connexion"}</h1>
         {compte === "supprime" && <Alert tone="success">Votre compte a été supprimé. Merci d’avoir fait confiance à Click Location 971.</Alert>}

@@ -9,7 +9,8 @@ import "@/app/app.css";
 
 // Habillage commun aux pages de l'application : en-tête, et barre d'onglets sur téléphone.
 // wide : colonne large de l'administration ; "xl" : page à deux colonnes (compte) qui prend la largeur de l'écran.
-export default async function Shell({ children, wide = false }: { children: React.ReactNode; wide?: boolean | "xl" }) {
+// lagon : page du client, sur le bleu de l'accueil (fin de app/app.css). La gestion reste noire.
+export default async function Shell({ children, wide = false, lagon = false }: { children: React.ReactNode; wide?: boolean | "xl"; lagon?: boolean }) {
   const { user, profile } = await getSession();
   const links = [
     { href: "/reserver", label: "Réserver" },
@@ -17,7 +18,7 @@ export default async function Shell({ children, wide = false }: { children: Reac
     ...(profile?.role === "admin" ? [{ href: "/admin", label: "Gestion" }] : []),
   ];
   return (
-    <div className="app">
+    <div className={lagon ? "app app--lagon" : "app"}>
       <header className="app-head">
         <Brand href="/" />
         <TabBar links={links} />

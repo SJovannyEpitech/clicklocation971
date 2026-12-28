@@ -106,6 +106,15 @@
 .sheet .meter > span:first-child { display: inline; }
 .choice--machine img { width: 64px; height: 64px; object-fit: contain; }
 .choice--option img { width: 48px; height: 48px; flex: none; object-fit: contain; border-radius: var(--r); }
+/* Petit écran : le prix passe sous le nom, sinon un mot long (« Shampouineuse ») le pousse hors de la carte */
+@media (max-width: 479px) {
+  :is(.choice--machine, .choice--option) { display: grid; grid-template-columns: auto auto minmax(0, 1fr); gap: 6px 0; }
+  /* L'écart est porté par la case et la photo : sans photo (fréquent pour les options), pas d'espace en double */
+  .app :is(.choice--machine, .choice--option) > :is(input, img) { margin-right: 12px; }
+  :is(.choice--machine, .choice--option) > input { grid-area: 1 / 1 / span 2; }
+  :is(.choice--machine, .choice--option) > img { grid-area: 1 / 2 / span 2; }
+  :is(.choice--machine, .choice--option) > :is(span, strong) { grid-column: 3; }
+}
 
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .chips span { display: block; padding: 10px 16px; border: 1.5px solid var(--line-strong); border-radius: 999px; background: var(--card); }
@@ -461,3 +470,12 @@ details[open] > summary.btn { margin-bottom: 12px; }
 /* Sur fond noir, une ombre ne détache pas la fenêtre : un trait doré le fait */
 .sheet { border: 1px solid var(--line-strong); }
 .sheet::backdrop { background: #000a; }
+
+/* ---------------------------------------------------------------- pages du client : le bleu lagon de l'accueil (app/home.css) */
+/* Porté par html : la couleur va jusqu'aux bords, et s'en va dès qu'on quitte ces pages. */
+html:has(.app--lagon) { --card: #042a33; --p-bg: #06333d; --p-surface: #0a414d; --smoke: #b4cecd; --line: #155260; --line-strong: #3a7a85; --ok-bg: #165039; --ok-line: #2f7a55; --bad-bg: #4d221c; --bad-line: #8a4031; --r: 12px; background: #042a33; scrollbar-color: #2f6f7a #042a33; }
+.auth .btn--primary { box-shadow: 0 12px 32px -12px rgb(240 204 66 / .7); }
+/* Derrière les machines, la lumière du « Quel est votre besoin ? » de l'accueil */
+.app--lagon :is(.choice--machine img, .choice--option img, .rate__img) { background: radial-gradient(closest-side, #17707a, #0a414d 85%); }
+/* Le gris chaud des jours passés vire au gris bleu */
+.app--lagon .bcal__day:disabled:not(.bcal__day--out, .bcal__day--closed) { color: #5f858b; }

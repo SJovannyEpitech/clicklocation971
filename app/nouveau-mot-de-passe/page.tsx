@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "Nouveau mot de passe", robots: { ind
 export default async function Page() {
   await requireUser("/nouveau-mot-de-passe");
   return (
-    <Shell>
+    <Shell lagon>
       <div className="auth">
         <h1>Nouveau mot de passe</h1>
         <AuthForm mode="nouveau" />

@@ -73,7 +73,7 @@ export default async function Page({ searchParams }: { searchParams: Search }) {
     : null;
 
   return (
-    <Shell wide="xl">
+    <Shell wide="xl" lagon>
       <div className="title-row">
         <h1>Bonjour{profile?.full_name ? ` ${profile.full_name.split(" ")[0]}` : ""}</h1>
         <Link href="/reserver" className="btn btn--primary">Réserver<LinkLoader /></Link>
