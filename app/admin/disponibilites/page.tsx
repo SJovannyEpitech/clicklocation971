@@ -144,7 +144,7 @@ export default async function Page({ searchParams }: { searchParams: Search }) {
 
 
   return (
-    <Shell wide>
+    <Shell wide lagon>
       <h1>Disponibilités</h1>
       <AdminNav />
       {(params.ok || params.erreur) && (

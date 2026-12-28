@@ -72,7 +72,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
   const circulating = (balances.data ?? []).reduce((sum, row) => sum + row.loyalty_points_balance, 0);
 
   return (
-    <Shell wide>
+    <Shell wide lagon>
       <h1>Fidélité</h1>
       <AdminNav />
       <BookingFlash ok={ok} erreur={erreur} />

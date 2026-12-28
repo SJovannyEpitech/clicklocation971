@@ -4,12 +4,14 @@ import AdminNav from "@/components/app/AdminNav";
 import ChangePhoto from "@/components/app/ChangePhoto";
 import NewProduct from "@/components/app/NewProduct";
 import Submit from "@/components/app/Submit";
+import { SheetButton } from "@/components/app/Sheet";
 import { deleteProduct, updateMachine, updateOption } from "@/app/actions/admin";
 import { requireAdmin } from "@/lib/auth";
 import type { Machine, Option } from "@/lib/types";
 import { DESCRIPTION_MAX, machineDescription, optionDescription } from "@/lib/products";
 import Alert from "@/components/app/Alert";
 
+/* eslint-disable @next/next/no-img-element */
 export const metadata: Metadata = { title: "Tarifs et stock", robots: { index: false } };
 
 export default async function Page({ searchParams }: { searchParams: Promise<{ ok?: string; erreur?: string }> }) {
@@ -23,10 +25,22 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
   const row = (kind: "machine" | "option", item: Machine | Option, action: (form: FormData) => Promise<void>, stock?: number) => {
     const text = kind === "machine" ? machineDescription(item) : optionDescription(item);
     return (
-    <form action={action} className="rate" key={item.id}>
+    <SheetButton
+      key={item.id}
+      title={item.name}
+      className={`rate rate--card${item.active ? "" : " rate--off"}`}
+      closeOnNavigate
+      label={
+        <>
+          {item.image ? <img className="rate__img" src={item.image} alt="" /> : <span className="rate__img rate__img--empty" aria-hidden="true" />}
+          <span className="rate__name">{item.name}</span>
+          {!item.active && <span className="sr-only">(non proposé à la réservation)</span>}
+        </>
+      }
+    >
+    <form action={action} className="sheet__form">
       <input type="hidden" name="id" value={item.id} />
       <ChangePhoto kind={kind} id={item.id} image={item.image} />
-      <h3>{item.name}</h3>
       <label className="afield">
         <span>Description</span>
         <textarea name="description" rows={3} maxLength={DESCRIPTION_MAX} defaultValue={text} />
@@ -61,11 +75,12 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
       </Submit>
       <input type="hidden" name="kind" value={kind} />
     </form>
+    </SheetButton>
     );
   };
 
   return (
-    <Shell wide>
+    <Shell wide lagon>
       <h1>Tarifs et stock</h1>
       <AdminNav />
       {ok && <Alert tone="success">{ok === "supprime" ? "Produit supprimé." : "Enregistré."}</Alert>}

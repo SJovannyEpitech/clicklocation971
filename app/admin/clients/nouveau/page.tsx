@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: "Nouveau client", robots: { index: fa
 export default async function Page() {
   await requireAdmin();
   return (
-    <Shell wide>
+    <Shell wide lagon>
       <p><Link href="/admin/clients">Tous les clients<LinkLoader /></Link></p>
       <h1>Nouveau client</h1>
       <AdminNav />

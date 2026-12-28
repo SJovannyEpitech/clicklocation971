@@ -25,6 +25,10 @@ const cents = (value: FormDataEntryValue | null) => {
   return Number.isFinite(amount) && amount >= 0 ? Math.round(amount * 100) : null;
 };
 
+// Retour sur « Tarifs et stock » après un enregistrement. Le numéro change à chaque fois : la modale se ferme quand
+// l'adresse change, y compris quand on enregistre deux fois de suite.
+const saved = (result: string) => `/admin/tarifs?${result}&n=${Date.now()}`;
+
 export async function updateBooking(form: FormData) {
   const { supabase } = await requireAdmin();
   const id = String(form.get("id"));
@@ -153,7 +157,7 @@ export async function updateMachine(form: FormData) {
   if (!error) after(releaseAlerts);
   const failed = error ? null : await saveDescription(supabase, "machines", form);
   revalidatePath("/admin", "layout");
-  redirect(error ? "/admin/tarifs?erreur=1" : failed ? "/admin/tarifs?erreur=description" : "/admin/tarifs?ok=1");
+  redirect(saved(error ? "erreur=1" : failed ? "erreur=description" : "ok=1"));
 }
 
 export async function updateOption(form: FormData) {
@@ -170,7 +174,7 @@ export async function updateOption(form: FormData) {
   revalidatePath("/admin", "layout");
   revalidatePath("/reserver");
   revalidatePath("/");
-  redirect(error ? "/admin/tarifs?erreur=1" : failed ? "/admin/tarifs?erreur=description" : "/admin/tarifs?ok=1");
+  redirect(saved(error ? "erreur=1" : failed ? "erreur=description" : "ok=1"));
 }
 
 // ---------------------------------------------------------------- disponibilités

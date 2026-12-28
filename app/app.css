@@ -310,7 +310,7 @@ td .tag { margin-left: 8px; }
 .sheet__block, .sheet__form { display: grid; gap: 10px; }
 .sheet__btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .sheet .list { display: grid; gap: 10px; }
-.sheet input:not([type="hidden"]):not([type="number"]) { box-sizing: border-box; width: 100%; min-height: 48px; padding: 10px 12px; border: 1px solid var(--line-strong); border-radius: var(--r); background: var(--card); color: inherit; font: 16px/1.4 var(--font-text); }
+.sheet input:not([type="hidden"], [type="number"], [type="checkbox"], [type="radio"]) { box-sizing: border-box; width: 100%; min-height: 48px; padding: 10px 12px; border: 1px solid var(--line-strong); border-radius: var(--r); background: var(--card); color: inherit; font: 16px/1.4 var(--font-text); }
 .sheet .achecks li { padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--r); background: var(--card); }
 .flash:popover-open { display: flex; align-items: center; gap: 10px; }
 .flash { position: fixed; inset: auto 16px 24px; margin: 0 auto; width: fit-content; max-width: calc(100% - 32px); padding: 12px 18px; border: 0; border-radius: 999px; background: var(--p-ink); color: #000; font-weight: 500; box-shadow: 0 8px 24px #0004; }
@@ -359,6 +359,12 @@ td .tag { margin-left: 8px; }
 .rate { position: relative; }
 .rate__photo { display: grid; gap: 8px; justify-items: center; }
 .rate__img { width: 100%; height: 150px; object-fit: contain; border-radius: var(--r); background: var(--p-surface); }
+/* « Tarifs et stock » : une carte par produit, qui ouvre sa fiche en modale */
+.rate--card { appearance: none; width: 100%; justify-items: stretch; color: inherit; font: inherit; text-align: center; cursor: pointer; }
+.rate--card:hover, .rate--card:focus-visible { border-color: var(--gold); }
+.rate__img--empty, .rate--card .rate__img { display: block; }
+.rate__name { font-weight: 500; }
+.rate--off { opacity: .6; }
 
 .newp { display: grid; grid-template-columns: minmax(0, 220px) minmax(0, 1fr); gap: 24px; padding: 20px; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--card); }
 .newp__fields { display: grid; gap: 16px; align-content: start; }
@@ -471,7 +477,7 @@ details[open] > summary.btn { margin-bottom: 12px; }
 .sheet { border: 1px solid var(--line-strong); }
 .sheet::backdrop { background: #000a; }
 
-/* ---------------------------------------------------------------- pages du client : le bleu lagon de l'accueil (app/home.css) */
+/* ---------------------------------------------------------------- pages du client et gestion : le bleu lagon de l'accueil (app/home.css) */
 /* Porté par html : la couleur va jusqu'aux bords, et s'en va dès qu'on quitte ces pages. */
 html:has(.app--lagon) { --card: #042a33; --p-bg: #06333d; --p-surface: #0a414d; --smoke: #b4cecd; --line: #155260; --line-strong: #3a7a85; --ok-bg: #165039; --ok-line: #2f7a55; --bad-bg: #4d221c; --bad-line: #8a4031; --r: 12px; background: #042a33; scrollbar-color: #2f6f7a #042a33; }
 .auth .btn--primary { box-shadow: 0 12px 32px -12px rgb(240 204 66 / .7); }

@@ -32,7 +32,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   ]);
 
   return (
-    <Shell>
+    <Shell lagon>
       <p><Link href={`/admin/clients/${id}`}>{name}<LinkLoader /></Link></p>
       <h1>Réserver pour {name}</h1>
       <AdminNav />

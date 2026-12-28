@@ -41,7 +41,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ q
   if (page > pages) redirect(href(pages));
 
   return (
-    <Shell wide>
+    <Shell wide lagon>
       <h1>Clients</h1>
       <AdminNav />
       <p>

@@ -21,7 +21,7 @@ export default async function Page({ searchParams }: PageProps<"/admin/stats">) 
   const shown = new Set(monthsBack(now, 12));
 
   return (
-    <Shell wide>
+    <Shell wide lagon>
       <h1>Stats</h1>
       <AdminNav />
       {data.failed && <Alert tone="error">Chargement impossible.</Alert>}

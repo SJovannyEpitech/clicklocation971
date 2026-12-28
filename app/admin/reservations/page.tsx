@@ -89,7 +89,7 @@ export default async function Page({ searchParams }: { searchParams: Search }) {
   if (page > pages) redirect(pages > 1 ? `${url(view)}&page=${pages}` : url(view));
 
   return (
-    <Shell wide>
+    <Shell wide lagon>
       <h1>Gestion</h1>
       <AdminNav />
       <p>

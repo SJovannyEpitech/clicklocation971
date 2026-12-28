@@ -32,7 +32,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
   for (const b of uses.data ?? []) if (b.coupon_id && b.payment_status === "paid") given[b.coupon_id] = (given[b.coupon_id] ?? 0) + (b.discount_cents ?? 0);
 
   return (
-    <Shell wide>
+    <Shell wide lagon>
       <h1>Codes promo</h1>
       <AdminNav />
       <BookingFlash ok={ok} erreur={erreur} />

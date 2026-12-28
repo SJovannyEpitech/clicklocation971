@@ -8,7 +8,7 @@ import { DEFAULT_FILTERS, type Filters, type Kpis, type StatBooking, type StatPa
 const CARD = "#f0cc42";
 const CASH = "#8c6f1e";
 const RENTAL = "#f0cc42";
-const CANCEL = "#5d5644";
+const CANCEL = "var(--line-strong)";
 
 const monthLabel = (m: string, long = false) =>
   new Intl.DateTimeFormat("fr-FR", { month: long ? "long" : "short", year: long ? "numeric" : "2-digit", timeZone: "UTC" })
@@ -40,7 +40,7 @@ function Columns({ months, series, data, money, label, narrow }: {
     <svg className="st-chart" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={label}>
       {[0, 1, 2, 3, 4].map((i) => (
         <g key={i}>
-          <line x1={L} x2={W} y1={y(step * i)} y2={y(step * i)} stroke="#322a14" />
+          <line x1={L} x2={W} y1={y(step * i)} y2={y(step * i)} stroke="var(--line)" />
           <text x={L - 6} y={y(step * i) + 4} textAnchor="end" className="st-chart__tick">{money ? `${Math.round(step * i / 100)} €` : step * i}</text>
         </g>
       ))}

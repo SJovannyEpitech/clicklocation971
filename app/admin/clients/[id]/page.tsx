@@ -59,7 +59,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   );
 
   return (
-    <Shell wide>
+    <Shell wide lagon>
       <p><Link href="/admin/clients">Tous les clients<LinkLoader /></Link></p>
       <h1>{client.full_name || "Sans nom"}</h1>
       <AdminNav />
