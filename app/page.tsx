@@ -143,10 +143,8 @@ export default async function Home() {
           <HeroVideo />
           <div className="wrap hero__grid">
             <div className="hero__text">
-              <h1 id="hero-h">Louez votre matériel de nettoyage en&nbsp;Guadeloupe</h1>
-              <p className="hero__lead">
-                Réservez en ligne, retirez la machine la veille au soir à <span>Baie-Mahault</span> et gardez toute votre journée pour nettoyer.
-              </p>
+              <h1 id="hero-h">Louez votre matériel de nettoyage en&nbsp;<span>Guadeloupe</span></h1>
+              <p className="hero__lead">Réservez en ligne, retirez à <span>Baie-Mahault</span>.</p>
               <div className="hero__btns">
                 <a className="btn btn--primary" href={BOOKING}>Réserver une machine</a>
                 <a className="btn btn--secondary" href={WHATSAPP}><WhatsAppIcon />{PHONE}</a>

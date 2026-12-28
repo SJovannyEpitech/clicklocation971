@@ -72,10 +72,11 @@ html:has(.home) { --ink-0: #042a33; --ink-1: #06333d; --ink-2: #0a414d; --ink-3:
 .hero__media video { opacity: 0; transition: opacity .5s; }
 .hero__media video[data-ready] { opacity: 1; }
 .hero__media::after { content: ""; position: absolute; inset: 0 0 -1px; background: linear-gradient(0deg, var(--ink-1) 2%, transparent 34%), linear-gradient(180deg, rgb(4 42 51 / .85), transparent 28%), linear-gradient(rgb(9 82 96 / .28), rgb(9 82 96 / .28)); pointer-events: none; }
-/* La hauteur laisse voir le début du menu « Quel est votre besoin ? » dès le premier écran */
-.hero__grid { display: grid; align-items: center; min-height: clamp(560px, 100svh - 190px, 780px); padding-block: 108px 72px; }
+/* Le haut prend tout l'écran : « Quel est votre besoin ? » arrive au défilement */
+.hero__grid { display: grid; align-items: center; min-height: 100svh; padding-block: 108px 72px; }
 .hero__text { position: relative; display: grid; gap: 22px; width: min(100%, 660px); }
 .hero h1 { font-size: clamp(38px, 4.6vw, 66px); line-height: 1.05; letter-spacing: -.022em; text-wrap: balance; }
+.hero h1 span { color: var(--gold); }
 .hero__lead { max-width: 44ch; color: #d9e6e2; font-size: clamp(18px, 1.5vw, 21px); line-height: 1.5; text-wrap: pretty; }
 .hero__lead span { white-space: nowrap; }
 .hero__btns { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; }
@@ -86,7 +87,7 @@ html:has(.home) { --ink-0: #042a33; --ink-1: #06333d; --ink-2: #0a414d; --ink-3:
 .hero__facts svg { color: var(--gold); }
 
 /* « Quel est votre besoin ? » : trois portes, chacune avec sa machine dans le cercle du logo */
-.need { position: relative; z-index: 2; margin-top: -48px; padding-block: 40px clamp(56px, 7vw, 96px); border-radius: 32px 32px 0 0; }
+.need { position: relative; z-index: 2; padding-block: 40px clamp(56px, 7vw, 96px); border-radius: 32px 32px 0 0; }
 .need h2 { margin-bottom: 28px; }
 .need__list { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 24px; }
 .need__list li { display: flex; }
@@ -221,13 +222,12 @@ html:has(.home) { --ink-0: #042a33; --ink-1: #06333d; --ink-2: #0a414d; --ink-3:
 
 @media (max-width: 1099px) { .top__nav { display: none; } .top__burger, .top__menu { display: block; } .top__account { display: none; } }
 @media (max-width: 899px) {
-  /* La vidéo passe au-dessus du texte, qui remonte dans son dégradé */
-  .hero__media { position: relative; inset: auto; width: 100%; height: clamp(200px, 25svh, 400px); mask-image: none; }
+  /* Écran étroit : la vidéo tient tout le fond, le texte est posé en bas */
+  .hero__media { inset: 0; width: 100%; mask-image: none; }
   .hero__media :is(img, video) { object-position: 45% 50%; }
-  .hero__media::after { inset: 0 0 -1px; background: linear-gradient(0deg, var(--ink-1) 2%, transparent 52%), linear-gradient(180deg, rgb(4 42 51 / .85), transparent 40%), linear-gradient(rgb(9 82 96 / .28), rgb(9 82 96 / .28)); }
-  .hero__grid { min-height: 0; margin-top: -40px; padding-block: 0 32px; }
-  .hero__text { gap: 16px; }
-  .need { margin-top: 0; }
+  .hero__media::after { background: linear-gradient(0deg, var(--ink-1) 12%, rgb(4 42 51 / .82) 42%, transparent 68%), linear-gradient(180deg, rgb(4 42 51 / .85), transparent 22%), linear-gradient(rgb(9 82 96 / .2), rgb(9 82 96 / .2)); }
+  .hero__grid { align-items: end; padding-block: 96px 72px; }
+  .hero__text { gap: 20px; }
   .need h2 { margin-bottom: 16px; font-size: clamp(29px, 8vw, 40px); }
   .need__list { grid-template-columns: minmax(0, 1fr); gap: 12px; }
   .need__list a { flex-direction: row; border-radius: 20px; }
@@ -266,7 +266,8 @@ html:has(.home) { --ink-0: #042a33; --ink-1: #06333d; --ink-2: #0a414d; --ink-3:
   /* La barre du bas porte déjà les deux mêmes boutons */
   .hero__btns { display: none; }
   .hero { margin-top: -69px; }
-  .hero__media :is(img, video) { object-position: 10% 50%; }
+  .hero__media :is(img, video) { object-position: 50% 50%; }
+  .hero__grid { padding-bottom: calc(108px + env(safe-area-inset-bottom)); }
   .places__list li { padding: 24px; }
   .eve__btn { width: 100%; }
   .foot { padding-bottom: calc(112px + env(safe-area-inset-bottom)); }
