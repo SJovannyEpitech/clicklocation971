@@ -1,13 +1,12 @@
 import type { Metadata, Viewport } from "next";
-import { Bodoni_Moda, Jost } from "next/font/google";
+import { Jost } from "next/font/google";
 import InstallHint from "@/components/app/InstallHint";
 import PageLoader from "@/components/app/PageLoader";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_URL } from "@/lib/site";
 import "@/app/theme.css";
 
-// Les deux écritures du logo : Jost pour tout le texte, Bodoni Moda pour les prix.
+// L'écriture du cercle du logo, pour le texte comme pour les chiffres.
 const jost = Jost({ subsets: ["latin"], variable: "--jost" });
-const bodoni = Bodoni_Moda({ subsets: ["latin"], variable: "--bodoni" });
 
 const shareImage = { url: "/share.jpg", width: 1200, height: 630, alt: "Click Location 971 : shampouineuses, nettoyeurs haute pression et vapeur à louer en Guadeloupe" };
 
@@ -42,7 +41,7 @@ export const viewport: Viewport = { width: "device-width", initialScale: 1, view
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="fr" className={`${jost.variable} ${bodoni.variable}`}>
+    <html lang="fr" className={jost.variable}>
       <body>
         {children}
         <PageLoader />

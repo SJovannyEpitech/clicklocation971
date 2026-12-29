@@ -4,8 +4,8 @@
   --gold: #f0cc42; --gold-soft: #f7df85; --ivory: #f6f0df; --smoke: #b3a98f; --card: #0f0c05; --line: #322a14; --line-strong: #5d4f26;
   --p-bg: #000; --p-surface: #1c170b; --p-ink: var(--ivory); --p-muted: var(--smoke); --p-accent: var(--gold); --p-accent-ink: #000;
   --ok: #9fd68b; --ok-bg: #14240e; --ok-line: #2f5222; --bad: #ff9d85; --bad-bg: #2e110a; --bad-line: #6b2a1b; --warn: #f7df85; --warn-bg: #2a2208;
-  /* Jost reprend les lettres du cercle du logo ; Bodoni Moda, celles du monogramme, ne sert qu'aux prix. */
-  --font-text: var(--jost), "Futura", system-ui, sans-serif; --font-display: var(--font-text); --font-figure: var(--bodoni), "Didot", Georgia, serif;
+  /* Jost reprend les lettres du cercle du logo, et sert aussi aux chiffres. */
+  --font-text: var(--jost), "Futura", system-ui, sans-serif; --font-display: var(--font-text); --font-figure: var(--font-text);
   --r: 4px; --r-lg: 8px;
   /* Gris chauds de la vitrine : le noir pur y laisse place à du graphite, l'or reste la seule couleur. */
   --ink-0: #0b0a09; --ink-1: #141311; --ink-2: #1c1a17; --ink-3: #2a2824; --steel: #aca89c;
