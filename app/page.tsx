@@ -130,8 +130,11 @@ function WhatsAppIcon() {
 export default async function Home() {
   const [machines, options] = await Promise.all([homeMachines(), homeOptions()]);
   const next = firstRentalDay();
+  // Dans une section, les machines d'une même famille restent côte à côte ; à famille égale, l'ordre de la base.
+  const machinesOf = ({ families }: (typeof UNIVERSES)[number]) =>
+    machines.filter((m) => families.includes(m.family)).sort((a, b) => families.indexOf(a.family) - families.indexOf(b.family));
   const universes = UNIVERSES
-    .map((u) => ({ ...u, machines: machines.filter((m) => u.families.includes(m.family)), options: extrasOf(u, options) }))
+    .map((u) => ({ ...u, machines: machinesOf(u), options: extrasOf(u, options) }))
     .filter((u) => u.machines.length || u.options.length);
   const prices = machines.map((m) => m.price).filter((p) => p > 0);
   const from = prices.length ? Math.min(...prices).toLocaleString("fr-FR") : null;
