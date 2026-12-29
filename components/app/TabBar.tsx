@@ -4,7 +4,8 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 import LinkLoader from "@/components/app/LinkLoader";
 
-export default function TabBar({ links }: { links: { href: string; label: string }[] }) {
+// section : l'onglet reste actif sur toutes les pages de ce dossier, pas seulement sous sa destination.
+export default function TabBar({ links }: { links: { href: string; label: string; section?: string }[] }) {
   const path = usePathname();
   const nav = useRef<HTMLElement>(null);
   // Si la barre défile, l'onglet actif est centré (seulement le défilement horizontal de la barre).
@@ -16,9 +17,9 @@ export default function TabBar({ links }: { links: { href: string; label: string
   }, [path]);
   return (
     <nav className="app-tabs" aria-label="Application" ref={nav}>
-      {links.map((l) => (
-        <Link key={l.href} href={l.href} aria-current={path === l.href || path.startsWith(`${l.href}/`) ? "page" : undefined}>
-          {l.label}
+      {links.map(({ href, label, section = href }) => (
+        <Link key={href} href={href} aria-current={path === section || path.startsWith(`${section}/`) ? "page" : undefined}>
+          {label}
           <LinkLoader />
         </Link>
       ))}

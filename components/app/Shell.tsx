@@ -15,7 +15,7 @@ export default async function Shell({ children, wide = false, lagon = false }: {
   const links = [
     { href: "/reserver", label: "Réserver" },
     user ? { href: "/compte", label: "Mon compte" } : { href: "/connexion", label: "Connexion" },
-    ...(profile?.role === "admin" ? [{ href: "/admin", label: "Gestion" }] : []),
+    ...(profile?.role === "admin" ? [{ href: "/admin/reservations", label: "Gestion", section: "/admin" }] : []),
   ];
   return (
     <div className={lagon ? "app app--lagon" : "app"}>
