@@ -157,3 +157,5 @@ Ils tournent aussi avant chaque `npm run build` (donc avant chaque déploiement 
 - Page d’accueil : `app/page.tsx`, `app/home.css` ; cercle et vague du logo : `components/Ring.tsx`
 - Couleurs, polices, boutons (partagés) : `app/theme.css` ; application : `app/app.css`
 - Prix, stock, descriptions et photos : Gestion > Tarifs et stock
+- La page d’accueil ne montre que le matériel listé dans `lib/data.ts` (`MACHINES`, `OPTIONS`). Un produit ajouté dans la
+  gestion n’apparaît que sur `/reserver` : le présenter aussi sur l’accueil se fait dans le code.

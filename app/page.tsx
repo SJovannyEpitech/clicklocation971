@@ -32,11 +32,11 @@ const at = (i: number) => ({ "--i": i }) as CSSProperties;
 
 type Universe = (typeof UNIVERSES)[number] & { machines: HomeMachine[]; options: HomeOption[] };
 
-/** Les accessoires du besoin ; ceux que le site ne connaît pas (ajoutés par l'administrateur) vont dans « Autre matériel ». */
+/** Les accessoires du besoin ; ceux que le site ne connaît pas (ajoutés par l'administrateur) restent sur la page de réservation. */
 const extrasOf = (universe: (typeof UNIVERSES)[number], options: HomeOption[]) =>
   options.filter((o) => {
     const known = OPTIONS.find((k) => k.id === o.id);
-    return known ? universe.families.includes(known.families[0]) : universe.id === "autre";
+    return !!known && universe.families.includes(known.families[0]);
   });
 
 function Icon({ d, size = 20 }: { d: string; size?: number }) {
@@ -165,7 +165,7 @@ export default async function Home() {
             <div className="wrap">
               <h2 id="need-h">Quel est votre besoin ?</h2>
               <ul className="need__list">
-                {universes.filter((u) => u.id !== "autre" && u.machines.length).map((u, i) => (
+                {universes.filter((u) => u.machines.length).map((u, i) => (
                   <li key={u.id} style={at(i)}>
                     <a href={`#${u.id}`}>
                       <div className="need__shot">

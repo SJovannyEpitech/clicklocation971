@@ -24,15 +24,17 @@ export const PICKUP_POINTS: { id: PickupId; name: string; address: string; map: 
 export const pickupPoint = (id: string | null | undefined) => PICKUP_POINTS.find((p) => p.id === id);
 
 /** La famille d'une machine dit avec quels accessoires elle se loue. */
-export type FamilyId = "textile" | "exterieur" | "vapeur" | "aspiration" | "bois" | "autre";
+export type FamilyId = "textile" | "exterieur" | "energie" | "vapeur" | "aspiration" | "bois" | "autre";
 
-/** Sur l'accueil, les familles sont regroupées par besoin : c'est la question que se pose le client. */
-export type UniverseId = "interieur" | "exterieur" | "menuiserie" | "autre";
+/**
+ * Sur l'accueil, les familles sont regroupées par besoin : c'est la question que se pose le client.
+ * L'accueil ne montre que le matériel listé ici ; ce que l'administrateur ajoute n'apparaît que sur la page de réservation.
+ */
+export type UniverseId = "interieur" | "exterieur" | "menuiserie";
 export const UNIVERSES: { id: UniverseId; title: string; examples: string; text: string; families: FamilyId[] }[] = [
   { id: "interieur", title: "Intérieur", examples: "Canapés, matelas, tapis, sièges auto et sols", text: "La shampouineuse lave le tissu et reprend l’eau sale, la vapeur décrasse les joints, l’aspirateur ramasse le reste.", families: ["textile", "vapeur", "aspiration"] },
-  { id: "exterieur", title: "Extérieur", examples: "Terrasses, façades, murs et carrosserie", text: "Mousse sur la terrasse, façade noircie, voiture pleine de boue : la pression décolle ce que le balai laisse.", families: ["exterieur"] },
+  { id: "exterieur", title: "Extérieur", examples: "Terrasses, façades, murs et carrosserie", text: "Mousse sur la terrasse, façade noircie, voiture pleine de boue : la pression décolle ce que le balai laisse.", families: ["exterieur", "energie"] },
   { id: "menuiserie", title: "Menuiserie", examples: "Rainures, moulures et bords arrondis", text: "Un chant à arrondir, une rainure à creuser.", families: ["bois"] },
-  { id: "autre", title: "Autre matériel", examples: "", text: "", families: ["autre"] },
 ];
 
 export type KnownMachine = { id: string; name: string; price: number; family: FamilyId; use: string; img: string | null; alt: string };
@@ -45,6 +47,8 @@ export const MACHINES: KnownMachine[] = [
   { id: "defonceuse", name: "Défonceuse", price: 40, family: "bois", use: "Rainures, moulures et bords arrondis.", img: "/machines/defonceuse.webp", alt: "Défonceuse Bosch POF 1200 AE verte avec sa base plongeante et son guide" },
   { id: "wd3", name: "Aspirateur Kärcher WD3", price: 30, family: "aspiration", use: "Il aspire la poussière comme l’eau : voiture, garage, après des travaux.", img: "/machines/wd3.webp", alt: "Aspirateur jaune Kärcher WD3 avec son tube et ses suceurs" },
   { id: "vacuumtech", name: "Aspirateur Vacuumtech", price: 30, family: "aspiration", use: "Aspirateur traîneau avec brosse de sol, pour les sols de la maison.", img: "/machines/vacuumtech.webp", alt: "Aspirateur traîneau Vacuumtech blanc et gris avec son tube et sa brosse" },
+  // Famille « energie » : affiché avec l'extérieur, mais sans les accessoires de la haute pression. Sa photo vient de la base.
+  { id: "groupe-electrogene-3000w", name: "Groupe électrogène 3000W", price: 60, family: "energie", use: "Du courant pour vos outils, ou en secours.", img: null, alt: "Groupe électrogène jaune et noir DEFITEC sur roues" },
 ];
 
 /** `families` : les machines avec lesquelles l'accessoire est proposé ; `only` : une seule machine. */

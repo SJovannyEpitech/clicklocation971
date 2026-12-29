@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { optionFits, OPTIONS, PICKUP_POINTS, pickupPoint } from "@/lib/data";
+import { familyOf, optionFits, OPTIONS, PICKUP_POINTS, pickupPoint, UNIVERSES } from "@/lib/data";
 import { firstRentalDay } from "@/lib/format";
 
 // La Guadeloupe est à UTC-4 toute l'année.
@@ -27,6 +27,16 @@ describe("optionFits : chaque accessoire va avec sa machine", () => {
   it("la perche et la rallonge vont avec la haute pression, pas avec une shampouineuse", () => {
     expect(fitting("hp-thermique")).toEqual(expect.arrayContaining(["perche", "rallonge-hp", "produit-hp"]));
     expect(fitting("puzzi")).not.toContain("perche");
+  });
+
+  it("le groupe électrogène se range en extérieur sans les accessoires de la haute pression", () => {
+    const id = "groupe-electrogene-3000w";
+    expect(UNIVERSES.find((u) => u.families.includes(familyOf(id)))?.id).toBe("exterieur");
+    expect(fitting(id)).toEqual([]);
+  });
+
+  it("une machine ajoutée dans la gestion ne rentre dans aucune section de l'accueil", () => {
+    expect(UNIVERSES.some((u) => u.families.includes(familyOf("nouvelle-machine")))).toBe(false);
   });
 
   it("un accessoire ajouté dans la gestion se propose partout", () => {

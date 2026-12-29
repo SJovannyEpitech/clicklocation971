@@ -89,7 +89,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
           {erreur === "description" ? "Prix et stock enregistrés, mais pas la description." : erreur === "lie" ? "Cette machine a déjà été réservée : elle ne peut pas être supprimée. Décochez « Proposé à la réservation » pour la retirer." : "Modification refusée."}
         </Alert>
       )}
-      <Alert>Ces tarifs et descriptions servent à la réservation et s’affichent aussi sur la page d’accueil.</Alert>
+      <Alert>Un produit ajouté ici n’apparaît que sur la page de réservation. Pour le matériel déjà présenté sur la page d’accueil, vos changements s’y affichent aussi.</Alert>
       <h2>Ajouter un produit</h2>
       <NewProduct />
       <h2>Machines</h2>
