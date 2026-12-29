@@ -205,12 +205,17 @@ describe("giveAccess", () => {
 });
 
 describe("createBookingForClient", () => {
-  const rental = { client: CLIENT, machine: "puzzi", date: "2026-12-20", phone: "0690817472", details: "", options: ["detachant"], coupon: "" };
+  const rental = { client: CLIENT, machines: "puzzi", date: "2026-12-20", phone: "0690817472", details: "", options: "detachant:2", coupon: "" };
+
+  it("refuse une commande illisible sans appeler la base", async () => {
+    expect((await createBookingForClient({}, form({ ...rental, machines: "puzzi:100" }))).error).toMatch(/sélection n’a pas été comprise/);
+    expect(m.rpc).not.toHaveBeenCalled();
+  });
 
   it("réserve une location au nom du client, sans code quand il n'y en a pas", async () => {
     expect(await redirected(() => createBookingForClient({}, form(rental)))).toBe(`REDIRECT /admin/clients/${CLIENT}?ok=booking_created`);
     expect(m.rpc).toHaveBeenCalledWith("admin_create_rental", {
-      p_user: CLIENT, p_date: "2026-12-20", p_phone: "0690817472", p_details: "", p_machine: "puzzi", p_options: ["detachant"], p_pickup: null,
+      p_user: CLIENT, p_date: "2026-12-20", p_phone: "0690817472", p_details: "", p_machines: [{ id: "puzzi", qty: 1 }], p_options: [{ id: "detachant", qty: 2 }], p_pickup: null,
     });
   });
 

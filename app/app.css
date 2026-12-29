@@ -102,6 +102,19 @@
 .choice__info:hover { border-color: var(--gold); background: var(--p-accent); color: var(--p-accent-ink); }
 .choice__info:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 .choice__i { display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: var(--p-ink); color: #000; font: italic 700 12px/1 Georgia, serif; }
+/* Quantité d'un article coché : en bas à gauche de sa carte, en face du bouton « détails » */
+.choice-wrap:has(> .choice__qty) > .choice { padding-bottom: 52px; }
+.choice__qty { position: absolute; left: 10px; bottom: 8px; display: inline-flex; align-items: center; gap: 6px; }
+.choice__qty button { width: 34px; height: 34px; border: 1px solid var(--line-strong); border-radius: 50%; background: var(--p-surface); color: inherit; font: 600 18px/1 var(--font-text); cursor: pointer; }
+.choice__qty button:hover:not(:disabled) { border-color: var(--gold); }
+.choice__qty button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.choice__qty button:disabled { opacity: .4; cursor: not-allowed; }
+.choice__qty output { min-width: 24px; text-align: center; font-weight: 600; font-variant-numeric: tabular-nums; }
+.choices__hint { margin: 0; color: var(--p-muted); font-size: 14px; }
+/* Récapitulatif de la commande, au-dessus du total */
+.cart { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.cart li { display: flex; justify-content: space-between; gap: 12px; }
+.cart li span:last-child { white-space: nowrap; font-variant-numeric: tabular-nums; }
 .sheet .meter { margin-top: 0; }
 .sheet .meter > span:first-child { display: inline; }
 .choice--machine img { width: 64px; height: 64px; object-fit: contain; }

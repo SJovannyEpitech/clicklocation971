@@ -21,7 +21,6 @@ type Search = Promise<{ [key: string]: string | string[] | undefined }>;
 export default async function Page({ searchParams }: { searchParams: Search }) {
   const params = await searchParams;
   const one = (key: string) => (typeof params[key] === "string" ? (params[key] as string) : "");
-  const list = (key: string) => one(key).split(",").filter(Boolean);
   const { supabase, user, profile } = await getSession();
   const today = todayLocal();
   const last = todayLocal(180);
@@ -59,10 +58,11 @@ export default async function Page({ searchParams }: { searchParams: Search }) {
           last={last}
           calendar={(calendar.data ?? []) as CalendarRow[]}
           closed={(closed.data ?? []).map((b) => b.date as string)}
+          // « puzzi:2,se » : plusieurs articles et leurs quantités (voir parseCart).
           initial={{
-            machine: one("machine"),
+            machines: one("machine"),
             date,
-            options: list("options"),
+            options: one("options"),
             pickup: one("retrait"),
           }}
         />

@@ -45,6 +45,8 @@ const booking = (over: Record<string, unknown> = {}) => ({
   user_id: "u1",
   status: "pending",
   date: "2026-12-20",
+  machines: [{ id: "se", name: "Kärcher SE", price_cents: 12000, qty: 1 }],
+  options: [],
   total_cents: 12000,
   payment_status: "unpaid",
   ...over,

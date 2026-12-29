@@ -52,7 +52,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
           last={last}
           calendar={(calendar.data ?? []) as CalendarRow[]}
           closed={(closed.data ?? []).map((b) => b.date as string)}
-          initial={{ machine: "", date: "", options: [], pickup: "" }}
+          initial={{ machines: "", date: "", options: "", pickup: "" }}
           forClient={{ id, name }}
         />
       )}

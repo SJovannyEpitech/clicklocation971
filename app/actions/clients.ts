@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { parseCoords } from "@/lib/address";
 import { requireAdmin } from "@/lib/auth";
+import { readOrder } from "@/lib/cart";
 import { mailCustomer } from "@/lib/booking-mails";
 import { accessOf, isEmail, isPlaceholderEmail, placeholderEmail, UUID } from "@/lib/clients";
 import { message } from "@/lib/errors";
@@ -146,7 +147,8 @@ export async function giveAccess(_: AccessState, form: FormData): Promise<Access
 export type BookingState = { error?: string };
 
 // Le client ne peut pas être « vous » : ces deux erreurs ont un message à la troisième personne.
-const forClient = (code: string) => message(code === "booking_in_progress" ? "client_in_progress" : code === "too_many_pending" ? "client_too_many_pending" : code);
+const forClient = (code: string, item?: string) =>
+  message(code === "booking_in_progress" ? "client_in_progress" : code === "too_many_pending" ? "client_too_many_pending" : code, item);
 
 /**
  * Location prise par l'administrateur pour un client (par téléphone, au comptoir). Toujours « paiement sur place » :
@@ -158,6 +160,9 @@ export async function createBookingForClient(_: BookingState, form: FormData): P
   if (!id) return { error: message("profile_not_found") };
   if (await tooMany("createBooking", user.id)) return { error: message("rate_limited") };
 
+  const order = readOrder(text(form, "machines"), text(form, "options"));
+  if (!order) return { error: message("invalid_cart") };
+
   const coupon = text(form, "coupon").slice(0, 40);
   const { data: created, error } = await supabase.rpc("admin_create_rental", {
     p_user: id,
@@ -165,11 +170,10 @@ export async function createBookingForClient(_: BookingState, form: FormData): P
     p_phone: text(form, "phone"),
     p_details: text(form, "details"),
     ...(coupon ? { p_coupon: coupon } : {}),
-    p_machine: text(form, "machine"),
-    p_options: form.getAll("options").map(String),
+    ...order,
     p_pickup: text(form, "pickup") || null,
   });
-  if (error) return { error: forClient(error.message) };
+  if (error) return { error: forClient(error.message, error.details) };
   // Le client est prévenu par e-mail (rien ne part s'il n'a pas d'adresse).
   if (mailEnabled()) {
     const { data: booking } = await supabase.from("bookings").select("*").eq("id", created as string).maybeSingle<Booking>();

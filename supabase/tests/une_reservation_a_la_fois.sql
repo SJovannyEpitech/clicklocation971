@@ -50,8 +50,8 @@ declare
 begin
   for c in select * from cases loop
     delete from public.bookings where user_id = '00000000-0000-0000-0000-0000000000c1';
-    insert into public.bookings (user_id, kind, date, contact_phone, machine_id, machine_name, total_cents, payment_method, payment_status, status, hold_expires_at)
-    values ('00000000-0000-0000-0000-0000000000c1', 'rental', public.today_local() + 3, '0696000001', 'se', 'Kärcher SE', 3500,
+    insert into public.bookings (user_id, kind, date, contact_phone, machines, total_cents, payment_method, payment_status, status, hold_expires_at)
+    values ('00000000-0000-0000-0000-0000000000c1', 'rental', public.today_local() + 3, '0696000001', '[{"id":"se","name":"Kärcher SE","price_cents":3500,"qty":1}]', 3500,
             c.method, c.payment_status, c.status, case when c.hold is null then null else now() + c.hold::interval end);
     set local role authenticated;
     perform set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000c1","role":"authenticated"}', true);
@@ -68,8 +68,8 @@ set local role authenticated;
 set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000c1","role":"authenticated"}';
 create temp table ids (name text primary key, id uuid);
 grant all on ids to authenticated;
-insert into ids select 'premiere', public.create_rental('se', public.today_local() + 3, '{}', '0696000001', 'cash');
-select pg_temp.attempt('seconde_location', $$select public.create_rental('se', public.today_local() + 4, '{}', '0696000001', 'cash')$$);
+insert into ids select 'premiere', public.create_rental('[{"id":"se"}]', public.today_local() + 3, '[]', '0696000001', 'cash');
+select pg_temp.attempt('seconde_location', $$select public.create_rental('[{"id":"se"}]', public.today_local() + 4, '[]', '0696000001', 'cash')$$);
 select pg_temp.attempt('seconde_prestation', $$select public.create_service(public.today_local() + 4, '{canape}', 'Rue Test, Fort-de-France', '0696000001', 'cash')$$);
 -- un autre client n'est pas concerné
 set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000c2","role":"authenticated"}';
@@ -79,21 +79,21 @@ select pg_temp.attempt('autre_client', $$select public.create_service(public.tod
 set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000a1","role":"authenticated"}';
 select public.admin_update_booking((select id from ids where name = 'premiere'), 'confirm');
 set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000c1","role":"authenticated"}';
-select pg_temp.attempt('apres_confirmation', $$select public.create_rental('se', public.today_local() + 4, '{}', '0696000001', 'cash')$$);
+select pg_temp.attempt('apres_confirmation', $$select public.create_rental('[{"id":"se"}]', public.today_local() + 4, '[]', '0696000001', 'cash')$$);
 set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000a1","role":"authenticated"}';
 select public.admin_update_booking((select id from ids where name = 'premiere'), 'pickup');
 set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000c1","role":"authenticated"}';
-select pg_temp.attempt('apres_recuperation', $$select public.create_rental('se', public.today_local() + 4, '{}', '0696000001', 'cash')$$);
+select pg_temp.attempt('apres_recuperation', $$select public.create_rental('[{"id":"se"}]', public.today_local() + 4, '[]', '0696000001', 'cash')$$);
 set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000a1","role":"authenticated"}';
 select public.admin_update_booking((select id from ids where name = 'premiere'), 'complete');
 -- rendue mais pas payée : toujours refusé
 set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000c1","role":"authenticated"}';
-select pg_temp.attempt('rendue_non_payee', $$select public.create_rental('se', public.today_local() + 4, '{}', '0696000001', 'cash')$$);
+select pg_temp.attempt('rendue_non_payee', $$select public.create_rental('[{"id":"se"}]', public.today_local() + 4, '[]', '0696000001', 'cash')$$);
 -- l'administrateur enregistre le paiement sur place : le client peut de nouveau réserver
 set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000a1","role":"authenticated"}';
 select public.admin_update_booking((select id from ids where name = 'premiere'), 'cash_paid');
 set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000c1","role":"authenticated"}';
-select pg_temp.attempt('rendue_et_payee', $$select public.create_rental('se', public.today_local() + 4, '{}', '0696000001', 'cash')$$);
+select pg_temp.attempt('rendue_et_payee', $$select public.create_rental('[{"id":"se"}]', public.today_local() + 4, '[]', '0696000001', 'cash')$$);
 -- et cette nouvelle réservation bloque à son tour
 select pg_temp.attempt('de_nouveau_bloque', $$select public.create_service(public.today_local() + 5, '{canape}', 'Rue Test, Fort-de-France', '0696000001', 'cash')$$);
 -- l'annuler libère le client

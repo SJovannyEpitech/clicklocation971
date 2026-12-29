@@ -6,6 +6,8 @@ const MESSAGES: Record<string, string> = {
   address_not_saved: "L’adresse n’a pas été enregistrée. Réessayez dans un instant.",
   unknown_machine: "Cette machine n’est plus proposée.",
   machine_required: "Choisissez une machine, ou une option qui se loue seule.",
+  unknown_option: "Une des options choisies n’est plus proposée. Rechargez la page.",
+  invalid_cart: "Votre sélection n’a pas été comprise. Rechargez la page et recommencez.",
   too_late: "Le retrait se fait la veille avant 19h30 : ce jour n’est plus réservable en ligne. Choisissez un jour plus tard, ou appelez le 0690 81 74 72.",
   invalid_pickup: "Choisissez un point de retrait.",
   unavailable: "Cette machine est déjà réservée ce jour-là. Choisissez un autre jour ou une autre machine.",
@@ -78,8 +80,17 @@ const MESSAGES: Record<string, string> = {
   settings_not_saved: "Les réglages n’ont pas pu être enregistrés. Réessayez dans un instant.",
 };
 
-export const message = (code: string | null | undefined) =>
-  MESSAGES[code ?? ""] ?? "Une erreur est survenue. Réessayez dans un instant.";
+// Quand la base nomme l'article qui manque (détail de l'erreur), le message le reprend.
+const notEnough = (item: string) => `« ${item} » n’est plus libre ce jour-là dans la quantité demandée. Choisissez un autre jour ou modifiez votre sélection.`;
+const ABOUT: Record<string, (item: string) => string> = {
+  unavailable: notEnough,
+  option_unavailable: notEnough,
+  out_of_stock: (item) => `« ${item} » est en rupture de stock pour le moment. Retirez cet article de votre sélection.`,
+  machine_blocked: (item) => `« ${item} » n’est pas disponible ce jour-là. Choisissez un autre jour ou modifiez votre sélection.`,
+};
+
+export const message = (code: string | null | undefined, item?: string | null) =>
+  (item && ABOUT[code ?? ""]?.(item)) || MESSAGES[code ?? ""] || "Une erreur est survenue. Réessayez dans un instant.";
 
 // Confirmation affichée après une action sur une réservation (paramètre ok de l'adresse).
 const DONE: Record<string, string> = {

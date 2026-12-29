@@ -28,19 +28,19 @@ select set_config('test.first', public.first_rental_day()::text, true);
 
 set local role authenticated;
 set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000c1","role":"authenticated"}';
-select pg_temp.expect('jour même', pg_temp.attempt($$select public.create_rental(p_machine => 'puzzi', p_date => public.today_local(), p_options => '{}', p_phone => '0690 00 00 01', p_details => '', p_payment => 'cash', p_pickup => 'vito')$$), 'too_late');
-select pg_temp.expect('point inconnu', pg_temp.attempt($$select public.create_rental(p_machine => 'puzzi', p_date => current_setting('test.first')::date, p_options => '{}', p_phone => '0690 00 00 01', p_details => '', p_payment => 'cash', p_pickup => 'ailleurs')$$), 'invalid_pickup');
-select pg_temp.expect('premier jour', pg_temp.attempt($$select public.create_rental(p_machine => 'puzzi', p_date => current_setting('test.first')::date, p_options => '{detachant}', p_phone => '0690 00 00 01', p_details => '', p_payment => 'cash', p_pickup => 'vito')$$), 'ok');
+select pg_temp.expect('jour même', pg_temp.attempt($$select public.create_rental(p_machines => '[{"id":"puzzi"}]', p_date => public.today_local(), p_options => '[]', p_phone => '0690 00 00 01', p_details => '', p_payment => 'cash', p_pickup => 'vito')$$), 'too_late');
+select pg_temp.expect('point inconnu', pg_temp.attempt($$select public.create_rental(p_machines => '[{"id":"puzzi"}]', p_date => current_setting('test.first')::date, p_options => '[]', p_phone => '0690 00 00 01', p_details => '', p_payment => 'cash', p_pickup => 'ailleurs')$$), 'invalid_pickup');
+select pg_temp.expect('premier jour', pg_temp.attempt($$select public.create_rental(p_machines => '[{"id":"puzzi"}]', p_date => current_setting('test.first')::date, p_options => '[{"id":"detachant"}]', p_phone => '0690 00 00 01', p_details => '', p_payment => 'cash', p_pickup => 'vito')$$), 'ok');
 select pg_temp.expect('point gardé', (select pickup_point || ' ' || total_cents from public.bookings), 'vito 5450');
 
 set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000a1","role":"authenticated"}';
-select pg_temp.expect('administrateur, jour même', pg_temp.attempt($$select public.admin_create_rental('00000000-0000-0000-0000-0000000000c2', 'sc4', public.today_local(), '{}', '0690 00 00 01', '')$$), 'ok');
+select pg_temp.expect('administrateur, jour même', pg_temp.attempt($$select public.admin_create_rental('00000000-0000-0000-0000-0000000000c2', '[{"id":"sc4"}]', public.today_local(), '[]', '0690 00 00 01', '')$$), 'ok');
 
 -- La seule SE devait revenir hier et n'est pas rentrée : elle manque aussi au premier jour réservable, pas au-delà.
 reset role;
 delete from public.bookings;
-insert into public.bookings (user_id, kind, machine_id, date, status, payment_method, contact_phone, total_cents)
-  values ('00000000-0000-0000-0000-0000000000c1', 'rental', 'se', public.today_local() - 1, 'picked_up', 'cash', '0690 00 00 01', 3500);
+insert into public.bookings (user_id, kind, machines, date, status, payment_method, contact_phone, total_cents)
+  values ('00000000-0000-0000-0000-0000000000c1', 'rental', '[{"id":"se","name":"Kärcher SE","price_cents":3500,"qty":1}]', public.today_local() - 1, 'picked_up', 'cash', '0690 00 00 01', 3500);
 select pg_temp.expect('non rendue, premier jour', public.machine_free('se', public.first_rental_day())::text, '0');
 select pg_temp.expect('non rendue, plus tard', public.machine_free('se', public.first_rental_day() + 1)::text, '1');
 rollback;

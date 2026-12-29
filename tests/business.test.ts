@@ -25,7 +25,7 @@ describe("données structurées", () => {
   it("ajoute après les machines les options louables seules, pas celles qui complètent une réservation", () => {
     const items = catalogJsonLd(machines, options).itemListElement as Record<string, any>[];
     expect(items).toHaveLength(3);
-    expect(items[2]).toMatchObject({ price: "49.00", priceCurrency: "EUR", url: `${SITE_URL}/reserver?machine=aucune&options=vapeur`, itemOffered: { name: "Appareil vapeur" } });
+    expect(items[2]).toMatchObject({ price: "49.00", priceCurrency: "EUR", url: `${SITE_URL}/reserver?options=vapeur`, itemOffered: { name: "Appareil vapeur" } });
     expect(JSON.stringify(items)).not.toContain("Brosse rotative");
   });
 

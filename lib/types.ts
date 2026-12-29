@@ -21,15 +21,17 @@ export type Machine = { id: string; name: string; price_cents: number; stock: nu
 /** `standalone` : se loue sans machine (absent tant que la migration « option seule » n'est pas appliquée). */
 export type Option = { id: string; name: string; price_cents: number; stock: number; active: boolean; image: string | null; description?: string | null; standalone?: boolean };
 
+/** Une ligne de commande : une machine ou une option, au nom et au prix du jour de la réservation. */
+export type Line = { id: string; name: string; price_cents: number; qty: number };
+
 export type Booking = {
   id: string;
   user_id: string;
   status: "pending" | "confirmed" | "picked_up" | "completed" | "cancelled";
   date: string;
   contact_phone: string;
-  machine_id: string | null;
-  machine_name: string | null;
-  options: { id: string; name: string; price_cents: number }[];
+  machines: Line[];
+  options: Line[];
   details: string | null;
   /** Point de retrait d'une location (voir PICKUP_POINTS) ; vide si l'administrateur ne l'a pas précisé. */
   pickup_point?: string | null;
@@ -53,9 +55,10 @@ export type Booking = {
   is_late?: boolean;
 };
 
-// Une ligne du calendrier : closed > blocked > out > booked > ok (voir calendar_availability).
+// Le calendrier : un jour par ligne, avec les exemplaires restants de chaque article (voir calendar_availability).
 export type DayState = "ok" | "booked" | "out" | "blocked" | "closed";
-export type CalendarRow = { day: string; machine_id: string; free: number; state: DayState };
+export type Availability = { free: number; state: DayState };
+export type CalendarRow = { day: string; machines: Record<string, Availability>; options: Record<string, Availability> };
 
 export type DayBlock = { date: string; scope: "all" | "machine" | "option"; item_id: string; reason: string | null };
 

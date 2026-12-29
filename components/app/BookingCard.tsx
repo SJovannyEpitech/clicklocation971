@@ -1,5 +1,5 @@
 import { HOURS, pickupPoint } from "@/lib/data";
-import { day, euros, lines, moment, paymentLabel, shortDay, statusLabel, title } from "@/lib/format";
+import { day, euros, moment, optionsLabel, paymentLabel, shortDay, statusLabel, title } from "@/lib/format";
 import type { Booking } from "@/lib/types";
 
 // `fold` (historique) : seul le résumé est visible, le détail se déplie au clic.
@@ -26,7 +26,7 @@ export default function BookingCard({ booking: b, children, who, fold }: { booki
   const info = (
     <>
       {who}
-      {lines(b) && <p>Avec : {lines(b)}</p>}
+      {optionsLabel(b) && <p>Avec : {optionsLabel(b)}</p>}
       {b.details && <p className="booking__details">{b.details}</p>}
       {b.coupon_code && (
         <p className="booking__details">

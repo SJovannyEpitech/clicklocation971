@@ -28,7 +28,7 @@ const booking = (over: Record<string, unknown> = {}) =>
     status: "pending",
     date: "2099-01-10",
     contact_phone: "+590690000000",
-    machine_name: "Puzzi",
+    machines: [{ id: "puzzi", name: "Puzzi", price_cents: 4500, qty: 1 }],
     options: [],
     pickup_point: "vito",
     total_cents: 4500,
@@ -75,7 +75,7 @@ describe("e-mails de réservation", () => {
   });
 
   it("neutralise le HTML venu de la base", async () => {
-    await mailCustomer(booking({ machine_name: '<a href="https://pirate.test">ici</a>' }), "new");
+    await mailCustomer(booking({ machines: [{ id: "x", name: '<a href="https://pirate.test">ici</a>', price_cents: 100, qty: 1 }] }), "new");
     expect(sent()[0].htmlContent).not.toContain('<a href="https://pirate.test">');
   });
 

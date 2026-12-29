@@ -3,7 +3,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { euros } from "@/lib/format";
-import { DEFAULT_FILTERS, type Filters, type Kpis, type StatBooking, type StatPayment } from "@/lib/stats";
+import { DEFAULT_FILTERS, lineEntries, type Filters, type Kpis, type StatBooking, type StatPayment } from "@/lib/stats";
 
 const CARD = "#f0cc42";
 const CASH = "#8c6f1e";
@@ -188,21 +188,21 @@ export default function StatsCharts({ now, filters, kpis, bookings, payments }: 
       (activity[b.month] ??= {})[k] = (activity[b.month]?.[k] ?? 0) + 1;
     }
 
-    const split = (entries: { key: string; label: React.ReactNode; method: "card" | "cash"; cents: number }[]) => {
+    const split = (entries: { key: string; label: React.ReactNode; method: "card" | "cash"; cents: number; count?: number }[]) => {
       const map = new Map<string, { label: React.ReactNode; card: number; cash: number; count: number }>();
       for (const e of entries) {
         const row = map.get(e.key) ?? { label: e.label, card: 0, cash: 0, count: 0 };
         row[e.method] += e.cents;
-        row.count += 1;
+        row.count += e.count ?? 1;
         map.set(e.key, row);
       }
       return [...map].map(([key, v]) => ({ key, ...v }));
     };
-    const machines = split(kept.filter((b) => b.machine).map((b) => ({
-      key: b.machine, label: b.machine, method: b.method, cents: b.total - b.options.reduce((s, o) => s + o.price_cents, 0),
-    }))).sort((a, b) => b.count - a.count);
-    const options = split(kept.flatMap((b) => b.options.map((o) => ({ key: o.name, label: o.name, method: b.method, cents: o.price_cents }))))
-      .sort((a, b) => b.count - a.count);
+    const entries = lineEntries(kept);
+    const rank = (kind: "machines" | "options") =>
+      split(entries.filter((e) => e.kind === kind).map((e) => ({ ...e, key: e.name, label: e.name }))).sort((a, b) => b.count - a.count);
+    const machines = rank("machines");
+    const options = rank("options");
     const clients = split(kept.map((b) => ({
       key: b.user, label: <Link href={`/admin/clients/${b.user}`}>{b.who}</Link>, method: b.method, cents: b.total,
     }))).sort((a, b) => b.card + b.cash - (a.card + a.cash)).slice(0, 6);

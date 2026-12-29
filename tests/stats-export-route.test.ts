@@ -1,25 +1,33 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const m = vi.hoisted(() => ({ denied: false, failed: false }));
+const m = vi.hoisted(() => {
+  const paid = [{ paid_at: "2026-12-10T15:00:00Z", payment_method: "card", machines: [{ name: "M1", qty: 2 }], total_cents: 5000, profiles: null }];
+  // La requête des encaissements : chaque étape renvoie la même chaîne, puis les lignes.
+  const query: Record<string, unknown> = {};
+  for (const step of ["from", "select", "eq", "gte", "lt"]) query[step] = () => query;
+  query.returns = async () => ({ data: paid, error: null });
+  return { denied: false, failed: false, query };
+});
 
 vi.mock("@/lib/auth", () => ({
   requireAdmin: async () => {
     if (m.denied) throw new Error("NEXT_REDIRECT");
-    return { supabase: {} };
+    return { supabase: m.query };
   },
 }));
-vi.mock("@/lib/format", () => ({ todayLocal: () => "2026-12-17" }));
+// Seule la date du jour est figée : les libellés sont ceux du site.
+vi.mock("@/lib/format", async (original) => ({ ...(await original<typeof import("@/lib/format")>()), todayLocal: () => "2026-12-17" }));
 vi.mock("@/lib/stats-data", () => ({
   HISTORY: 24,
   monthOf: (iso: string) => iso.slice(0, 7),
   startOf: (month: string) => `${month}-01`,
   loadStats: async () => ({
     failed: m.failed,
-    bookings: [{ month: "2026-12", cancelled: false, machine: "M1", options: [], total: 5000, method: "card", unpaid: false, user: "u1", who: "A" }],
+    bookings: [{ month: "2026-12", cancelled: false, machines: [{ name: "M1", price_cents: 5000, qty: 1 }], options: [], total: 5000, method: "card", unpaid: false, user: "u1", who: "A" }],
     payments: [{ month: "2026-12", method: "card", cents: 5000 }],
     newClients: {},
     rows: [{
-      date: "2026-12-10", status: "completed", contact_phone: "0696", machine_name: "M1", options: [{ name: "Brosse" }],
+      date: "2026-12-10", status: "completed", contact_phone: "0696", machines: [{ name: "M1", qty: 2 }], options: [{ name: "Brosse", qty: 1 }],
       total_cents: 5000, payment_method: "card", payment_status: "paid", paid_at: "2026-12-10T15:00:00Z",
       profiles: { full_name: "=CMD()", email: "a@b.fr" },
     }],
@@ -60,5 +68,13 @@ describe("GET /api/stats/export", () => {
     const text = await (await get("type=reservations&range=3")).text();
     expect(text).toContain("'=CMD()");
     expect(text).toContain("Brosse");
+  });
+
+  it("écrit les quantités dans les exports de réservations et d’encaissements", async () => {
+    for (const type of ["reservations", "encaissements"]) {
+      const text = await (await get(`type=${type}&range=3`)).text();
+      expect(text, type).toContain("Machines");
+      expect(text, type).toContain("2 × M1");
+    }
   });
 });

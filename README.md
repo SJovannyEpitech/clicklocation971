@@ -84,6 +84,16 @@ Paramètres > Facturation la raison sociale, l’adresse et le SIRET, et dans `S
 - **Options** : chacune n’est proposée qu’avec les machines où elle sert (`OPTIONS` dans `lib/data.ts`). Une option créée
   dans la gestion est proposée partout.
 - **Fidélité** : livrée éteinte (0 point par euro, récompenses masquées). S’active dans Gestion > Fidélité.
+- **Panier** : une réservation peut réunir plusieurs machines et plusieurs options, chacune en un ou plusieurs exemplaires
+  (jusqu’au stock), pour un même jour et un même point de retrait. Les accessoires qui se louent seuls (perche, rallonge,
+  visseuse) sont toujours proposés ; les autres avec la machine qui les utilise.
+- **Stock** : il se compte en exemplaires, jour par jour. La base additionne les quantités de toutes les locations qui
+  occupent le jour et contrôle la commande entière sous un verrou (`reserve_check`) : un article manquant refuse toute la
+  commande, et deux clients ne prennent pas le dernier exemplaire. Le calendrier grise les jours où la commande en cours
+  n’est pas entièrement libre. Migration `202612290001` : à appliquer juste avant de déployer. Scénario rejouable :
+  `docker exec -i supabase_db_clicklocation971-local psql -U postgres -v ON_ERROR_STOP=1 < supabase/tests/panier.sql`.
+  La reprise des anciennes réservations et la course entre deux clients se rejouent dans une base jetable :
+  `sh supabase/tests/panier_base_jetable.sh`.
 - Une location dure une journée ; le stock des machines et des options se règle dans `/admin/disponibilites`
   (ou `/admin/tarifs`). À 0, plus aucune réservation n’est possible.
 - Le calendrier de `/reserver` vient de la base : l’admin ferme un jour (atelier fermé),
@@ -96,7 +106,7 @@ Paramètres > Facturation la raison sociale, l’adresse et le SIRET, et dans `S
 - Suivi : en attente → confirmée → récupérée → rendue. Une machine non rendue à 18h reste indisponible, y compris
   pour la location du lendemain.
 - Espèces : la réservation attend la confirmation de l’admin. Carte : confirmée au paiement.
-  Une machine est retenue 35 minutes pendant le paiement.
+  Le matériel est retenu 35 minutes pendant le paiement.
 - Prestations à domicile : présentées dans « Contactez-nous » sur l’accueil (`PRESTATIONS` dans `lib/data.ts`), elles se
   demandent **uniquement par téléphone**. Aucune demande ni devis en ligne, ni saisie dans la gestion. La base garde la
   structure reprise de SY Wash (tables et fonctions des prestations), mais plus personne ne peut créer de demande ni déposer de

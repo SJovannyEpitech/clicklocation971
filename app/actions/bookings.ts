@@ -6,6 +6,7 @@ import { releaseAlerts } from "@/lib/alerts";
 import { parseCoords } from "@/lib/address";
 import { mailCustomer } from "@/lib/booking-mails";
 import { requireUser } from "@/lib/auth";
+import { readOrder } from "@/lib/cart";
 import { pickupPoint } from "@/lib/data";
 import { message } from "@/lib/errors";
 import { day, title } from "@/lib/format";
@@ -55,15 +56,17 @@ export async function createBooking(_: BookingState, form: FormData): Promise<Bo
   if (payment === "card" && !cardEnabled()) return { error: message("card_unavailable") };
 
   if (!pickupPoint(text("pickup"))) return { error: message("invalid_pickup") };
+  const order = readOrder(text("machines"), text("options"));
+  if (!order) return { error: message("invalid_cart") };
 
   // Sans code, on n'envoie rien : la base sans la migration « coupons et fidélité » ne connaît pas ce paramètre.
   const coupon = text("coupon").slice(0, 40);
   const { data: id, error } = await supabase.rpc("create_rental", {
     p_date: text("date") || null, p_phone: text("phone"), p_payment: payment, p_details: text("details"),
     ...(coupon ? { p_coupon: coupon } : {}),
-    p_machine: text("machine"), p_options: form.getAll("options").map(String), p_pickup: text("pickup"),
+    ...order, p_pickup: text("pickup"),
   });
-  if (error) return { error: message(error.message) };
+  if (error) return { error: message(error.message, error.details) };
 
   const booking = await find(supabase, id as string);
   if (booking) {

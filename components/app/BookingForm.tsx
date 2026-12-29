@@ -1,18 +1,18 @@
 "use client";
-/* eslint-disable @next/next/no-img-element */
 import Link from "next/link";
-import { useActionState, useEffect, useMemo, useState, startTransition } from "react";
+import { useActionState, useMemo, useState, startTransition } from "react";
 import { createBooking, type BookingState } from "@/app/actions/bookings";
 import { createBookingForClient } from "@/app/actions/clients";
 import Calendar, { type DayInfo } from "@/components/app/Calendar";
 import CouponField, { type AppliedCoupon } from "@/components/app/CouponField";
-import ProductInfo from "@/components/app/ProductInfo";
+import ItemChoice from "@/components/app/ItemChoice";
+import { useCalendar } from "@/components/app/useCalendar";
 import { machineDescription, optionDescription } from "@/lib/products";
 import StockAlert from "@/components/app/StockAlert";
-import { createClient } from "@/lib/supabase/client";
+import { bookingBlocker, cartState, dayCheck, formatCart, itemNote, parseCart, selection, toggle, type Cart, type Kind } from "@/lib/cart";
 import { message } from "@/lib/errors";
-import { HOURS, optionFits, PICKUP_POINTS, pickupPoint } from "@/lib/data";
-import { day as longDay, euros, shortDay } from "@/lib/format";
+import { HOURS, PICKUP_POINTS, pickupPoint } from "@/lib/data";
+import { day as longDay, euros, lineLabel, shortDay } from "@/lib/format";
 import type { AvailableCoupon, CalendarRow, DayState, Machine, Option } from "@/lib/types";
 import Alert from "@/components/app/Alert";
 import LinkLoader from "@/components/app/LinkLoader";
@@ -35,28 +35,21 @@ type Props = {
   // Disponibilités des 180 prochains jours, lues par le serveur ; le navigateur les relit après chaque erreur.
   calendar: CalendarRow[];
   closed: string[];
-  initial: { machine: string; date: string; options: string[]; pickup: string };
+  /** `machines` et `options` : « puzzi:2,se » (voir parseCart). */
+  initial: { machines: string; date: string; options: string; pickup: string };
   /** Réservation saisie par l'administrateur au nom de ce client : paiement sur place, bons du client, pas d'alerte de stock. */
   forClient?: { id: string; name: string };
 };
 
-const toggle = (list: string[], id: string) => (list.includes(id) ? list.filter((v) => v !== id) : [...list, id]);
-
 export default function BookingForm({ machines, options, signedIn, hasOpenBooking, coupons, phone: knownPhone, cardEnabled, today, firstRental, last, calendar: firstCalendar, closed: firstClosed, initial, forClient }: Props) {
   const [state, action, pending] = useActionState<BookingState, FormData>(forClient ? createBookingForClient : createBooking, {});
-  // Appareils louables sans machine ; machine vide = accessoires seuls (« aucune » dans l’adresse).
-  const solo = options.filter((o) => o.standalone);
-  const [machine, setMachine] = useState(
-    initial.machine === "aucune" && solo.length ? "" : machines.some((m) => m.id === initial.machine) ? initial.machine : machines[0]?.id ?? "",
-  );
+  // La commande : identifiant → exemplaires. Rien n'est coché d'office.
+  const [cart, setCart] = useState<Cart>(() => parseCart(initial.machines));
+  const [extras, setExtras] = useState<Cart>(() => parseCart(initial.options));
   const [date, setDate] = useState(initial.date);
-  const [picked, setPicked] = useState(initial.options);
   const [phone, setPhone] = useState(knownPhone);
   const [details, setDetails] = useState("");
   const [payment, setPayment] = useState<"card" | "cash">("cash");
-  const [calendar, setCalendar] = useState(firstCalendar);
-  const [closed, setClosed] = useState(firstClosed);
-  const [optionFree, setOptionFree] = useState<Record<string, number>>({});
   const [pickup, setPickup] = useState<string>(pickupPoint(initial.pickup)?.id ?? "");
   const [promo, setPromo] = useState<AppliedCoupon>(null);
 
@@ -64,83 +57,38 @@ export default function BookingForm({ machines, options, signedIn, hasOpenBookin
   const cardOff = !cardEnabled;
   const method = forClient || cardOff ? "cash" : payment;
 
-  // La page se relit toute seule (AutoRefresh) : le calendrier suit les nouvelles données du serveur.
-  useEffect(() => setCalendar(firstCalendar), [firstCalendar]);
-  useEffect(() => setClosed(firstClosed), [firstClosed]);
-
-  // Le calendrier se relit après une erreur : quelqu'un a pu prendre la dernière machine entre-temps.
-  useEffect(() => {
-    let current = true;
-    const supabase = createClient();
-    Promise.all([
-      supabase.rpc("calendar_availability", { p_from: today, p_to: last }),
-      supabase.from("day_blocks").select("date").eq("scope", "all").gte("date", today),
-    ]).then(([rows, blocks]) => {
-      if (!current) return;
-      if (rows.data) setCalendar(rows.data as CalendarRow[]);
-      if (blocks.data) setClosed(blocks.data.map((b) => b.date as string));
-    });
-    return () => {
-      current = false;
-    };
-  }, [today, last, state]);
-
-  // Vidé seulement quand le jour change ou après un envoi : une relecture de la page ne fait rien clignoter.
-  useEffect(() => setOptionFree({}), [date, state]);
-  useEffect(() => {
-    if (!date) return;
-    let current = true;
-    createClient()
-      .rpc("option_availability", { p_date: date })
-      .then(({ data }) => {
-        if (current && data) setOptionFree(Object.fromEntries((data as { option_id: string; free: number }[]).map((r) => [r.option_id, r.free])));
-      });
-    return () => {
-      current = false;
-    };
-  }, [date, state, firstCalendar]);
-
+  const { calendar, closed } = useCalendar(firstCalendar, firstClosed, today, last, state);
   const closedDays = useMemo(() => new Set(closed), [closed]);
-  const rows = useMemo(() => {
-    const map = new Map<string, CalendarRow>();
-    for (const r of calendar) map.set(`${r.day}|${r.machine_id}`, r);
-    return map;
-  }, [calendar]);
-  // Ce que dit le calendrier d'une machine un jour donné.
-  const stateOf = (d: string, id: string): DayState => (closedDays.has(d) ? "closed" : rows.get(`${d}|${id}`)?.state ?? "booked");
+  const rows = useMemo(() => new Map(calendar.map((r) => [r.day, r])), [calendar]);
 
-  const selected = machines.find((m) => m.id === machine);
-  const alone = machine === "" && solo.length > 0;
-  // Seuls les accessoires qui vont avec la machine choisie sont proposés.
-  const offered = alone ? solo : options.filter((o) => optionFits(o.id, machine));
-  // Une option épuisée ce jour-là n’est ni comptée ni envoyée.
-  const chosen = picked.filter((id) => {
-    const option = options.find((o) => o.id === id);
-    return optionFree[id] !== 0 && option?.stock !== 0 && offered.some((o) => o.id === id);
-  });
-  const subtotal = (selected?.price_cents ?? 0) + options.filter((o) => chosen.includes(o.id)).reduce((sum, o) => sum + o.price_cents, 0);
+  // Les règles (quantités, options proposées, jours libres) sont dans lib/cart.ts.
+  const order = selection(machines, options, cart, extras);
+  const { wantedMachines, wantedOptions, picked, subtotal, soldOut } = order;
   // Aperçu : la base recalcule la remise à l'envoi (elle laisse toujours au moins 0,50 € à encaisser).
   const discount = promo ? Math.min(promo.discountCents, Math.max(subtotal - 50, 0)) : 0;
   const total = subtotal - discount;
-  const here = date ? (alone ? (closedDays.has(date) ? "closed" : "ok") : stateOf(date, machine)) : null;
-  const taken = selected?.stock === 0 || (here !== null && here !== "ok");
+
   // Le retrait se fait la veille : l'administrateur, lui, peut accepter une location de dernière minute.
   const from = forClient ? today : firstRental;
   const tooSoon = date !== "" && date < from;
-  const otherFree = date ? machines.some((m) => m.id !== machine && stateOf(date, m.id) === "ok") : false;
-  const info = (d: string): DayInfo | null => {
-    if (alone) return { state: closedDays.has(d) ? "closed" : "ok" };
-    if (!machine) return null;
-    const there = stateOf(d, machine);
-    // Machine épuisée : tous les jours sont indisponibles, sauf ceux où l'atelier est fermé.
-    return { state: selected?.stock === 0 && there !== "closed" ? "out" : there };
+  const check = date ? dayCheck(order, machines, rows.get(date), closedDays.has(date)) : null;
+  // Machine épuisée : tous les jours sont indisponibles, sauf ceux où l'atelier est fermé.
+  const info = (d: string): DayInfo => {
+    const state: DayState = closedDays.has(d) ? "closed" : soldOut ? "out" : cartState(rows.get(d), wantedMachines, wantedOptions);
+    return { state };
   };
+  const note = (kind: Kind, item: { id: string; stock: number }, qty = 1) =>
+    itemNote(kind, item.stock, qty, { date, closed: closedDays.has(date), there: rows.get(date)?.[kind][item.id] });
 
-  const back = new URLSearchParams({ machine: machine || "aucune" });
+  // Seuls les articles du catalogue repartent dans l'adresse ; les options cochées sont gardées même masquées.
+  const back = new URLSearchParams();
+  if (formatCart(wantedMachines)) back.set("machine", formatCart(wantedMachines));
   if (date) back.set("date", date);
   if (pickup) back.set("retrait", pickup);
-  if (picked.length) back.set("options", picked.join(","));
+  if (formatCart(extras)) back.set("options", formatCart(extras));
   const login = `/connexion?next=${encodeURIComponent(`/reserver?${back}`)}`;
+
+  const blocker = bookingBlocker({ hasOpenBooking, picked: picked.length, soldOut, date, tooSoon, state: check?.state });
 
   return (
     <form
@@ -153,54 +101,36 @@ export default function BookingForm({ machines, options, signedIn, hasOpenBookin
       }}
     >
       {forClient && <input type="hidden" name="client" value={forClient.id} />}
+      <input type="hidden" name="machines" value={formatCart(wantedMachines)} />
+      <input type="hidden" name="options" value={formatCart(wantedOptions)} />
       <fieldset className="choices">
-        <legend>Machine</legend>
-        {machines.map((m) => {
-          const there = date ? stateOf(date, m.id) : null;
-          return (
-            <div className="choice-wrap" key={m.id}>
-              <label className="choice choice--machine">
-                <input type="radio" name="machine" value={m.id} checked={machine === m.id} onChange={() => setMachine(m.id)} />
-                {m.image ? <img src={m.image} alt="" width={64} height={64} /> : null}
-                <span>
-                  <b>{m.name}</b>
-                  {m.stock === 0 ? <small className="choice__off">Épuisée pour le moment</small>
-                    : there === "closed" ? <small className="choice__off">Atelier fermé ce jour</small>
-                    : there === "blocked" ? <small className="choice__off">Indisponible ce jour</small>
-                    : there === "booked" ? <small className="choice__off">Déjà réservée ce jour</small>
-                    : there === "ok" ? <small className="choice__on">Disponible ce jour</small> : null}
-                </span>
-                <strong>{euros(m.price_cents)}</strong>
-              </label>
-              {machineDescription(m) && (
-                <ProductInfo name={m.name} price_cents={m.price_cents} image={m.image}>
-                  <p>{machineDescription(m)}</p>
-                </ProductInfo>
-              )}
-            </div>
-          );
-        })}
-        {solo.length > 0 && (
-          <div className="choice-wrap">
-            <label className="choice">
-              <input type="radio" name="machine" value="" checked={alone} onChange={() => setMachine("")} />
-              <span><b>Une option seule</b><small>{solo.map((o) => o.name).join(", ")}</small></span>
-            </label>
-          </div>
-        )}
+        <legend>Machines</legend>
+        <p className="choices__hint">Cochez tout ce qu’il vous faut pour la même journée.</p>
+        {machines.map((m) => (
+          <ItemChoice
+            key={m.id}
+            kind="machines"
+            item={m}
+            qty={wantedMachines[m.id]}
+            note={note("machines", m, wantedMachines[m.id])}
+            description={machineDescription(m)}
+            onToggle={() => setCart(toggle(cart, m.id))}
+            onQty={(n) => setCart({ ...cart, [m.id]: n })}
+          />
+        ))}
       </fieldset>
 
-      {!forClient && selected?.stock === 0 && (
+      {!forClient && order.machines.filter((m) => m.stock === 0).map((m) => (
         <StockAlert
-          key={`${machine}-stock`}
+          key={`${m.id}-stock`}
           signedIn={signedIn}
-          machine={machine}
+          machine={m.id}
           date={null}
-          text={`${selected.name} est épuisée pour le moment : elle ne peut pas être réservée.`}
+          text={`${m.name} est épuisée pour le moment : elle ne peut pas être réservée.`}
           button="Me prévenir de son retour"
           login={login}
         />
-      )}
+      ))}
       <fieldset className="afield">
         <legend>Jour de location</legend>
         <Calendar value={date} onChange={setDate} info={info} today={today} first={from} last={last} />
@@ -212,46 +142,52 @@ export default function BookingForm({ machines, options, signedIn, hasOpenBookin
             <div><dt>Retour</dt><dd>{shortDay(date)}, avant {HOURS.back}</dd></div>
           </dl>
         )}
-        {!date && <small>Vous retirez la machine la veille, de {HOURS.pickup}, et la rendez le jour choisi avant {HOURS.back}.</small>}
+        {!date && <small>Vous retirez le matériel la veille, de {HOURS.pickup}, et le rendez le jour choisi avant {HOURS.back}.</small>}
         {tooSoon && <Alert tone="warning">{message("too_late")}</Alert>}
       </fieldset>
 
-      {!forClient && selected && selected.stock > 0 && date && (here === "booked" || here === "blocked") && (
+      {!forClient && check && check.missing.length > 0 && (check.anyFree ? (
+        check.missing.map((m) => (
+          <StockAlert
+            key={`${m.id}-${date}`}
+            signedIn={signedIn}
+            machine={m.id}
+            date={date}
+            text={`${m.name} n’est pas disponible le ${longDay(date)}.${check.otherFree ? " Une autre machine est libre ce jour-là, ou vous pouvez attendre celle-ci." : ""}`}
+            button={`Me prévenir si ${m.name} se libère`}
+            login={login}
+          />
+        ))
+      ) : (
         <StockAlert
-          key={`${machine}-${date}`}
+          key={date}
           signedIn={signedIn}
-          machine={otherFree ? machine : null}
+          machine={null}
           date={date}
-          text={
-            otherFree
-              ? `${selected.name} n’est pas disponible le ${longDay(date)}. Une autre machine est libre ce jour-là, ou vous pouvez attendre celle-ci.`
-              : `Aucune machine n’est libre le ${longDay(date)}.`
-          }
-          button={otherFree ? `Me prévenir si ${selected.name} se libère` : "Me prévenir si une machine se libère"}
+          text={`Aucune machine n’est libre le ${longDay(date)}.`}
+          button="Me prévenir si une machine se libère"
           login={login}
         />
-      )}
+      ))}
 
       <fieldset className="choices">
-        <legend>Options</legend>
-        {offered.map((o) => (
-          <div className="choice-wrap" key={o.id}>
-            <label className="choice choice--option">
-              <input type="checkbox" name="options" value={o.id} checked={chosen.includes(o.id)} disabled={o.stock === 0 || optionFree[o.id] === 0} onChange={() => setPicked(toggle(picked, o.id))} />
-              {o.image ? <img src={o.image} alt="" width={48} height={48} /> : null}
-              <span>
-                <b>{o.name}</b>
-                {o.stock === 0 ? <small className="choice__off">Épuisée pour le moment</small>
-                  : optionFree[o.id] === 0 && <small className="choice__off">Indisponible ce jour</small>}
-              </span>
-              <strong>+ {euros(o.price_cents)}</strong>
-            </label>
-            {optionDescription(o) && (
-              <ProductInfo name={o.name} price_cents={o.price_cents} image={o.image}>
-                <p>{optionDescription(o)}</p>
-              </ProductInfo>
-            )}
-          </div>
+        <legend>Options et accessoires</legend>
+        {order.machines.length === 0 && (
+          <p className="choices__hint">Ces accessoires se louent aussi sans machine. Cochez une machine pour voir ses autres options.</p>
+        )}
+        {order.offered.map((o) => (
+          <ItemChoice
+            key={o.id}
+            kind="options"
+            item={o}
+            qty={wantedOptions[o.id]}
+            // Une option cochée qui n'est plus libre ce jour-là reste décochable.
+            disabled={!wantedOptions[o.id] && (o.stock === 0 || rows.get(date)?.options[o.id]?.free === 0)}
+            note={note("options", o, wantedOptions[o.id])}
+            description={optionDescription(o)}
+            onToggle={() => setExtras(toggle(extras, o.id))}
+            onQty={(n) => setExtras({ ...extras, [o.id]: n })}
+          />
         ))}
       </fieldset>
       <fieldset className="choices">
@@ -280,7 +216,7 @@ export default function BookingForm({ machines, options, signedIn, hasOpenBookin
         <legend>Paiement</legend>
         <label className="choice">
           <input type="radio" name="payment" value="cash" checked={method === "cash"} onChange={() => setPayment("cash")} />
-          <span><b>Paiement sur place</b><small>{alone ? "Au retrait" : "Au retrait de la machine"}</small></span>
+          <span><b>Paiement sur place</b><small>Au retrait du matériel</small></span>
         </label>
         <label className="choice">
           <input type="radio" name="payment" value="card" checked={method === "card"} disabled={cardOff} onChange={() => setPayment("card")} />
@@ -299,6 +235,13 @@ export default function BookingForm({ machines, options, signedIn, hasOpenBookin
           {euros(subtotal)} - code {promo.code} : -{euros(discount)}
         </p>
       )}
+      {picked.length > 0 && (
+        <ul className="cart" aria-label="Votre sélection">
+          {picked.map((l) => (
+            <li key={`${l.kind}-${l.id}`}><span>{lineLabel(l)}</span><span>{euros(l.price_cents * l.qty)}</span></li>
+          ))}
+        </ul>
+      )}
       <div className="total">
         <span>Total</span>
         <strong>{euros(total)}</strong>
@@ -309,12 +252,17 @@ export default function BookingForm({ machines, options, signedIn, hasOpenBookin
           {message("booking_in_progress")} <Link href="/compte">Voir mon compte</Link>
         </Alert>
       )}
+      {check && check.lacking.length > 0 && (
+        <Alert tone="warning">
+          Pas assez d’exemplaires libres le {longDay(date)} : {check.lacking.map((l) => l.name).join(", ")}. Changez de jour ou modifiez votre sélection.
+        </Alert>
+      )}
       {state.error && <Alert tone="error">{state.error}</Alert>}
 
       {signedIn ? (
-        <button type="submit" className="btn btn--primary btn--block" disabled={pending || hasOpenBooking || taken || tooSoon || !date || (alone && chosen.length === 0)} aria-busy={pending}>
+        <button type="submit" className="btn btn--primary btn--block" disabled={pending || blocker !== null} aria-busy={pending}>
           {pending && <Spinner />}
-          {hasOpenBooking ? "Réservation en cours" : alone && chosen.length === 0 ? "Choisissez une option" : !date || tooSoon ? "Choisissez un jour" : here === "closed" ? "Atelier fermé ce jour" : selected?.stock === 0 ? "Machine épuisée" : taken ? "Machine indisponible ce jour" : forClient ? "Enregistrer la réservation" : method === "card" ? `Payer ${euros(total)}` : "Réserver"}
+          {blocker ?? (forClient ? "Enregistrer la réservation" : method === "card" ? `Payer ${euros(total)}` : "Réserver")}
         </button>
       ) : (
         <Link className="btn btn--primary btn--block" href={login}>

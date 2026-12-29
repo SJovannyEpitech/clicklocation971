@@ -1,10 +1,13 @@
 // Calculs de la page Stats : purs (aucun accès base), donc testables et partagés par la page et l'export.
 
+import type { Line } from "@/lib/types";
+
+export type StatLine = Pick<Line, "name" | "price_cents" | "qty">;
 export type StatBooking = {
   month: string; // AAAA-MM de la date de réservation
   cancelled: boolean;
-  machine: string;
-  options: { name: string; price_cents: number }[];
+  machines: StatLine[];
+  options: StatLine[];
   total: number;
   method: "card" | "cash";
   unpaid: boolean;
@@ -91,7 +94,7 @@ export function computeKpis(
   const repeatClients = [...perClient.values()].filter((n) => n >= 2).length;
 
   const byMachine = new Map<string, number>();
-  for (const b of kept) if (b.machine) byMachine.set(b.machine, (byMachine.get(b.machine) ?? 0) + 1);
+  for (const b of kept) for (const m of b.machines) byMachine.set(m.name, (byMachine.get(m.name) ?? 0) + m.qty);
   const top = [...byMachine].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "fr"))[0];
 
   const previousRevenue = history >= count * 2
@@ -135,3 +138,28 @@ export const csv = (rows: (string | number | null | undefined)[][]) => `﻿${row
 /** Montant en euros pour un tableur : « 12,50 », sans symbole ni espace insécable. */
 export const csvEuros = (cents: number) => (cents / 100).toFixed(2).replace(".", ",");
 export const csvPercent = (ratio: number) => `${(ratio * 100).toFixed(1).replace(".", ",")} %`;
+
+/**
+ * Répartit le montant d'une réservation (remise déduite) entre ses lignes, au prorata de leur prix. Les arrondis se font
+ * sur le cumul : la somme des parts est exactement le montant, et aucune part n'est négative.
+ */
+export function shares(total: number, lines: StatLine[]): number[] {
+  const listed = lines.reduce((sum, l) => sum + l.price_cents * l.qty, 0);
+  let seen = 0;
+  let given = 0;
+  return lines.map((l) => {
+    seen += l.price_cents * l.qty;
+    const upTo = listed ? Math.round((total * seen) / listed) : 0;
+    const share = upTo - given;
+    given = upTo;
+    return share;
+  });
+}
+
+/** Une entrée par article loué : ses exemplaires et sa part du montant de la réservation. */
+export const lineEntries = (bookings: StatBooking[]) =>
+  bookings.flatMap((b) => {
+    const all = [...b.machines.map((l) => ({ ...l, kind: "machines" as const })), ...b.options.map((l) => ({ ...l, kind: "options" as const }))];
+    const cents = shares(b.total, all);
+    return all.map((l, i) => ({ kind: l.kind, name: l.name, count: l.qty, cents: cents[i], method: b.method }));
+  });

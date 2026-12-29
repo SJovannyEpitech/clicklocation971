@@ -57,7 +57,8 @@ function UniverseSection({ id, title, text, machines, options }: Universe) {
   const link = (o: HomeOption) => {
     const known = OPTIONS.find((k) => k.id === o.id);
     const machine = known?.only ?? (machines.find((m) => known?.families.includes(m.family)) ?? machines[0])?.id;
-    return `${BOOKING}?machine=${o.standalone || !machine ? "aucune" : machine}&options=${o.id}`;
+    const first = o.standalone || !machine ? "" : `machine=${machine}&`;
+    return `${BOOKING}?${first}options=${o.id}`;
   };
   // La perche a sa photo en situation : elle sort de la liste des accessoires.
   const pole = options.find((o) => o.id === "perche");

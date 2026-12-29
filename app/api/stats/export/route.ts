@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/auth";
-import { todayLocal } from "@/lib/format";
+import { lineLabel, todayLocal } from "@/lib/format";
 import { computeKpis, csv, csvEuros, csvPercent, monthsBack, parseFilters, shiftMonth } from "@/lib/stats";
 import { HISTORY, loadStats, monthOf, startOf } from "@/lib/stats-data";
 import type { Booking } from "@/lib/types";
@@ -56,12 +56,12 @@ export async function GET(request: Request) {
       ["Machine la plus louée", k.topMachine ? `${k.topMachine.name} (${k.topMachine.count})` : ""],
     ];
   } else if (type === "reservations") {
-    rows = [["Date", "Statut", "Client", "Email", "Téléphone", "Machine", "Options", "Total (€)", "Paiement", "Mode", "Payé le"],
+    rows = [["Date", "Statut", "Client", "Email", "Téléphone", "Machines", "Options", "Total (€)", "Paiement", "Mode", "Payé le"],
       ...data.rows
         .filter((b) => months.has(b.date.slice(0, 7)) && keep(b.payment_method))
         .sort((a, b) => a.date.localeCompare(b.date))
         .map((b) => [b.date, STATUS[b.status], b.profiles?.full_name ?? "", b.profiles?.email ?? "", b.contact_phone,
-          b.machine_name ?? "", b.options.map((o) => o.name).join(", "), csvEuros(b.total_cents ?? 0),
+          b.machines.map(lineLabel).join(", "), b.options.map(lineLabel).join(", "), csvEuros(b.total_cents ?? 0),
           PAYMENT[b.payment_status], METHOD[b.payment_method], stamp(b.paid_at)])];
   } else {
     // Un paiement peut concerner une réservation datée après la période (payée à l'avance) : on les cherche par date de paiement.
@@ -70,12 +70,12 @@ export async function GET(request: Request) {
       .gte("paid_at", startOf(first)).lt("paid_at", startOf(shiftMonth(now, 1)))
       .returns<(Booking & { profiles: { full_name: string | null; email: string | null } | null })[]>();
     if (error) return NextResponse.json({ error: "load_failed" }, { status: 500 });
-    rows = [["Payé le", "Client", "Email", "Mode", "Machine", "Montant (€)"],
+    rows = [["Payé le", "Client", "Email", "Mode", "Machines", "Montant (€)"],
       ...paid
         .filter((b) => b.paid_at && months.has(monthOf(b.paid_at)) && keep(b.payment_method))
         .sort((a, b) => (a.paid_at ?? "").localeCompare(b.paid_at ?? ""))
         .map((b) => [stamp(b.paid_at), b.profiles?.full_name ?? "", b.profiles?.email ?? "", METHOD[b.payment_method],
-          b.machine_name ?? "", csvEuros(b.total_cents ?? 0)])];
+          b.machines.map(lineLabel).join(", "), csvEuros(b.total_cents ?? 0)])];
   }
 
   return new Response(csv(rows), {

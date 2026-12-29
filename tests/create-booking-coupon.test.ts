@@ -25,7 +25,7 @@ import { createBooking } from "@/app/actions/bookings";
 
 const rental = (extra: Record<string, string> = {}) => {
   const form = new FormData();
-  for (const [key, value] of Object.entries({ payment: "cash", machine: "puzzi", date: "2026-12-30", pickup: "vito", phone: "0690000001", ...extra })) form.set(key, value);
+  for (const [key, value] of Object.entries({ payment: "cash", machines: "puzzi", date: "2026-12-30", pickup: "vito", phone: "0690000001", ...extra })) form.set(key, value);
   return form;
 };
 
@@ -37,12 +37,30 @@ beforeEach(() => {
 describe("createBooking : code promo", () => {
   it("transmet le code saisi à la base, qui calcule la remise", async () => {
     await createBooking({}, rental({ coupon: "  PROMO10 " })).catch(() => {});
-    expect(m.rpc).toHaveBeenCalledWith("create_rental", expect.objectContaining({ p_coupon: "PROMO10", p_machine: "puzzi", p_pickup: "vito" }));
+    expect(m.rpc).toHaveBeenCalledWith("create_rental", expect.objectContaining({ p_coupon: "PROMO10", p_machines: [{ id: "puzzi", qty: 1 }], p_pickup: "vito" }));
   });
 
   it("sans code, n'envoie aucun paramètre de plus (une base sans la migration ne le connaît pas)", async () => {
     await createBooking({}, rental()).catch(() => {});
     expect(m.rpc.mock.calls[0][1]).not.toHaveProperty("p_coupon");
+  });
+
+  it("transmet toute la commande avec ses quantités", async () => {
+    await createBooking({}, rental({ machines: "puzzi:2,se", options: "perche,detachant:3" })).catch(() => {});
+    expect(m.rpc.mock.calls[0][1]).toMatchObject({
+      p_machines: [{ id: "puzzi", qty: 2 }, { id: "se", qty: 1 }],
+      p_options: [{ id: "perche", qty: 1 }, { id: "detachant", qty: 3 }],
+    });
+  });
+
+  it("refuse une commande illisible sans appeler la base, au lieu de réserver le reste", async () => {
+    expect((await createBooking({}, rental({ options: "perche,detachant:100" }))).error).toContain("sélection n’a pas été comprise");
+    expect(m.rpc).not.toHaveBeenCalled();
+  });
+
+  it("nomme l'article qui n'est plus libre", async () => {
+    m.rpc.mockResolvedValue({ data: null, error: { message: "unavailable", details: "Puzzi" } });
+    expect((await createBooking({}, rental())).error).toContain("« Puzzi » n’est plus libre");
   });
 
   it("une location sans point de retrait est refusée avant d'appeler la base", async () => {

@@ -39,11 +39,16 @@ export const statusLabel = (b: Booking) =>
 export const moment = (iso: string) =>
   new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: TZ }).format(new Date(iso));
 
-export const title = (b: Booking) =>
-  `Location ${b.machine_name ?? (b.options ?? []).map((o) => o.name).join(" + ")}`;
+/** « Détachant », ou « 3 × Détachant ». */
+export const lineLabel = (l: { name: string; qty: number }) => (l.qty > 1 ? `${l.qty} × ${l.name}` : l.name);
+
+/** Ce qui est loué : les machines, ou les accessoires quand il n'y a pas de machine. */
+export const material = (b: Booking) => (b.machines.length ? b.machines : b.options).map(lineLabel);
+
+export const title = (b: Booking) => `Location ${material(b).join(" + ")}`;
 
 // Sans machine, les accessoires loués sont déjà dans le titre.
-export const lines = (b: Booking) => (b.machine_name ? b.options.map((o) => o.name).join(", ") : "");
+export const optionsLabel = (b: Booking) => (b.machines.length ? b.options.map(lineLabel).join(", ") : "");
 
 export function paymentLabel(b: Booking) {
   if (b.payment_status === "paid") return b.payment_method === "card" ? "Payée par carte" : "Payée sur place";

@@ -43,12 +43,12 @@ update auth.users set email = 'client-00000000-0000-0000-0000-0000000000f1@clien
 -- ---------------------------------------------------------------- un client ordinaire ne peut pas agir pour un autre
 set local role authenticated;
 set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000c2","role":"authenticated"}';
-select pg_temp.attempt('client.admin_create_rental', $$select public.admin_create_rental('00000000-0000-0000-0000-0000000000f1', 'se', public.today_local() + 3, '{}', '0696000001')$$);
+select pg_temp.attempt('client.admin_create_rental', $$select public.admin_create_rental('00000000-0000-0000-0000-0000000000f1', '[{"id":"se"}]', public.today_local() + 3, '[]', '0696000001')$$);
 select pg_temp.attempt('client.admin_create_service', $$select public.admin_create_service('00000000-0000-0000-0000-0000000000f1', public.today_local() + 3, '{canape}', 'Rue Test, Fort-de-France', '0696000001')$$);
 select pg_temp.attempt('client.admin_accept_quote', $$select public.admin_accept_quote(gen_random_uuid())$$);
 -- même en posant lui-même le réglage : la réservation reste à son nom
 select set_config('app.acting_user', '00000000-0000-0000-0000-0000000000f1', true);
-insert into ids select 'forge', public.create_rental('se', public.today_local() + 3, '{}', '0696000002', 'cash');
+insert into ids select 'forge', public.create_rental('[{"id":"se"}]', public.today_local() + 3, '[]', '0696000002', 'cash');
 select set_config('app.acting_user', '', true);
 insert into seen select 'client.reglage_ignore', (user_id = '00000000-0000-0000-0000-0000000000c2')::text from public.bookings where id = (select id from ids where name = 'forge');
 reset role;
@@ -57,7 +57,7 @@ delete from public.bookings;
 -- ---------------------------------------------------------------- l'administrateur réserve au nom de la fiche
 set local role authenticated;
 set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000a1","role":"authenticated"}';
-insert into ids select 'location', public.admin_create_rental('00000000-0000-0000-0000-0000000000f1', 'se', public.today_local() + 3, '{visseuse}', '0696 00 00 01', 'Par téléphone');
+insert into ids select 'location', public.admin_create_rental('00000000-0000-0000-0000-0000000000f1', '[{"id":"se"}]', public.today_local() + 3, '[{"id":"visseuse"}]', '0696 00 00 01', 'Par téléphone');
 reset role;
 insert into seen select 'location.au_nom_du_client', (user_id = '00000000-0000-0000-0000-0000000000f1')::text from public.bookings where id = (select id from ids where name = 'location');
 insert into seen select 'location.confirmee_especes', (status = 'confirmed' and payment_method = 'cash' and payment_status = 'unpaid' and hold_expires_at is null)::text
@@ -71,8 +71,8 @@ set local role authenticated;
 set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000a1","role":"authenticated"}';
 select pg_temp.attempt('seconde_pour_la_fiche', $$select public.admin_create_service('00000000-0000-0000-0000-0000000000f1', public.today_local() + 4, '{canape}', 'Rue Test, Fort-de-France', '0696000001')$$);
 select pg_temp.attempt('admin_peut_reserver_pour_un_autre', $$select public.admin_create_service('00000000-0000-0000-0000-0000000000c2', public.today_local() + 4, '{canape}', 'Rue Autre, Fort-de-France', '0696000002')$$);
-select pg_temp.attempt('fiche_inconnue', $$select public.admin_create_rental(gen_random_uuid(), 'se', public.today_local() + 5, '{}', '0696000001')$$);
-select pg_temp.attempt('autre_client_deja_en_cours', $$select public.admin_create_rental('00000000-0000-0000-0000-0000000000c2', 'puzzi', public.today_local() + 5, '{}', '0696000001')$$);
+select pg_temp.attempt('fiche_inconnue', $$select public.admin_create_rental(gen_random_uuid(), '[{"id":"se"}]', public.today_local() + 5, '[]', '0696000001')$$);
+select pg_temp.attempt('autre_client_deja_en_cours', $$select public.admin_create_rental('00000000-0000-0000-0000-0000000000c2', '[{"id":"puzzi"}]', public.today_local() + 5, '[]', '0696000001')$$);
 reset role;
 -- la machine prise par l'administrateur n'est plus libre pour tout le monde
 insert into seen select 'location.machine_prise', (public.machine_free('se', public.today_local() + 3) = 0)::text;
@@ -120,8 +120,8 @@ insert into seen select 'bons.liste_sans_client', count(*)::text from public.my_
 insert into seen select 'bons.apercu_fiche', out_discount_cents::text from public.preview_coupon('PERSOF1', 3500, '00000000-0000-0000-0000-0000000000f1');
 insert into seen select 'bons.apercu_sans_client', out_error from public.preview_coupon('PERSOF1', 3500);
 -- un bon personnel d'un autre client ne s'applique pas à la fiche, et inversement
-select pg_temp.attempt('bons.perso_dun_autre', $$select public.admin_create_rental('00000000-0000-0000-0000-0000000000c2', 'se', public.today_local() + 3, '{}', '0696000002', null, 'PERSOF1')$$);
-insert into ids select 'avec_bon', public.admin_create_rental('00000000-0000-0000-0000-0000000000f1', 'se', public.today_local() + 3, '{}', '0696000001', null, 'persof1');
+select pg_temp.attempt('bons.perso_dun_autre', $$select public.admin_create_rental('00000000-0000-0000-0000-0000000000c2', '[{"id":"se"}]', public.today_local() + 3, '[]', '0696000002', null, 'PERSOF1')$$);
+insert into ids select 'avec_bon', public.admin_create_rental('00000000-0000-0000-0000-0000000000f1', '[{"id":"se"}]', public.today_local() + 3, '[]', '0696000001', null, 'persof1');
 reset role;
 insert into seen select 'bons.remise_appliquee', (subtotal_cents = 3500 and discount_cents = 100 and total_cents = 3400 and coupon_code = 'PERSOF1' and user_id = '00000000-0000-0000-0000-0000000000f1')::text
   from public.bookings where id = (select id from ids where name = 'avec_bon');

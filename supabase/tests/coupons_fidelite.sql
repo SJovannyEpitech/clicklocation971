@@ -52,10 +52,10 @@ insert into public.coupons (code, discount_type, discount_value, min_order_cents
 
 -- ================================================================ locations avec un code
 select pg_temp.as_user('00000000-0000-0000-0000-0000000000c1');
-select pg_temp.attempt('inconnu', $$select public.create_rental('se', public.today_local() + 3, '{}', '0696000001', 'cash', null, 'NOPE')$$);
-select pg_temp.attempt('minimum', $$select public.create_rental('se', public.today_local() + 3, '{}', '0696000001', 'cash', null, 'FIXE5')$$);
-select pg_temp.attempt('expire', $$select public.create_rental('se', public.today_local() + 3, '{}', '0696000001', 'cash', null, 'PASSE')$$);
-select pg_temp.attempt('personnel_dun_autre', $$select public.create_rental('se', public.today_local() + 3, '{}', '0696000001', 'cash', null, 'PERSO2')$$);
+select pg_temp.attempt('inconnu', $$select public.create_rental('[{"id":"se"}]', public.today_local() + 3, '[]', '0696000001', 'cash', null, 'NOPE')$$);
+select pg_temp.attempt('minimum', $$select public.create_rental('[{"id":"se"}]', public.today_local() + 3, '[]', '0696000001', 'cash', null, 'FIXE5')$$);
+select pg_temp.attempt('expire', $$select public.create_rental('[{"id":"se"}]', public.today_local() + 3, '[]', '0696000001', 'cash', null, 'PASSE')$$);
+select pg_temp.attempt('personnel_dun_autre', $$select public.create_rental('[{"id":"se"}]', public.today_local() + 3, '[]', '0696000001', 'cash', null, 'PERSO2')$$);
 -- les codes de l'administrateur ne se lisent pas : seul l'aperçu les évalue
 insert into seen select 'apercu_inconnu', out_error from public.preview_coupon('NOPE', 3500);
 insert into seen select 'apercu_remise', out_discount_cents::text || '/' || out_discount_type from public.preview_coupon('promo10 ', 3500);
@@ -63,19 +63,19 @@ insert into seen select 'apercu_sans_prix', out_discount_cents::text || '/' || c
 insert into seen select 'apercu_perso_dun_autre', out_error from public.preview_coupon('PERSO2', 3500);
 
 -- un code à 100 % laisse au moins 0,50 € à encaisser (minimum de Stripe)
-insert into ids select 'tout', public.create_rental('se', public.today_local() + 3, '{}', '0696000001', 'card', null, 'TOUT');
+insert into ids select 'tout', public.create_rental('[{"id":"se"}]', public.today_local() + 3, '[]', '0696000001', 'card', null, 'TOUT');
 select public.cancel_booking((select id from ids where name = 'tout'));
 
-insert into ids select 'a', public.create_rental('se', public.today_local() + 3, '{}', '0696000001', 'cash', null, 'promo10');
+insert into ids select 'a', public.create_rental('[{"id":"se"}]', public.today_local() + 3, '[]', '0696000001', 'cash', null, 'promo10');
 
 -- PROMO10 est à usage unique : pris par une réservation en cours, il est refusé aux autres
 select pg_temp.as_user('00000000-0000-0000-0000-0000000000c2');
-select pg_temp.attempt('limite_atteinte', $$select public.create_rental('se', public.today_local() + 4, '{}', '0696000002', 'cash', null, 'PROMO10')$$);
+select pg_temp.attempt('limite_atteinte', $$select public.create_rental('[{"id":"se"}]', public.today_local() + 4, '[]', '0696000002', 'cash', null, 'PROMO10')$$);
 -- annulée, la réservation libère le code
 select pg_temp.as_user('00000000-0000-0000-0000-0000000000c1');
 select public.cancel_booking((select id from ids where name = 'a'));
 select pg_temp.as_user('00000000-0000-0000-0000-0000000000c2');
-select pg_temp.attempt('libere_apres_annulation', $$select public.create_rental('se', public.today_local() + 4, '{}', '0696000002', 'cash', null, 'PROMO10')$$);
+select pg_temp.attempt('libere_apres_annulation', $$select public.create_rental('[{"id":"se"}]', public.today_local() + 4, '[]', '0696000002', 'cash', null, 'PROMO10')$$);
 select public.cancel_booking((select id from public.bookings where user_id = '00000000-0000-0000-0000-0000000000c2' and status = 'pending'));
 
 select pg_temp.as_user('postgres');
@@ -84,7 +84,7 @@ insert into seen select 'a_total', subtotal_cents || '/' || discount_cents || '/
 
 -- une carte jamais payée dont les 35 minutes sont écoulées ne retient plus le code
 select pg_temp.as_user('00000000-0000-0000-0000-0000000000c1');
-insert into ids select 'abandon', public.create_rental('se', public.today_local() + 3, '{}', '0696000001', 'card', null, 'PROMO10');
+insert into ids select 'abandon', public.create_rental('[{"id":"se"}]', public.today_local() + 3, '[]', '0696000001', 'card', null, 'PROMO10');
 select pg_temp.as_user('postgres');
 insert into seen select 'carte_en_cours_retient', public.coupon_uses((select id from public.coupons where code = 'PROMO10'))::text;
 update public.bookings set hold_expires_at = now() - interval '1 minute' where id = (select id from ids where name = 'abandon');
@@ -93,7 +93,7 @@ delete from public.bookings where id = (select id from ids where name = 'abandon
 
 -- ================================================================ points : gagnés au paiement, retirés au remboursement
 select pg_temp.as_user('00000000-0000-0000-0000-0000000000c1');
-insert into ids select 'a2', public.create_rental('se', public.today_local() + 3, '{}', '0696000001', 'cash', null, 'PROMO10');
+insert into ids select 'a2', public.create_rental('[{"id":"se"}]', public.today_local() + 3, '[]', '0696000001', 'cash', null, 'PROMO10');
 select pg_temp.as_user('00000000-0000-0000-0000-0000000000a1');
 select public.admin_update_booking((select id from ids where name = 'a2'), 'cash_paid');
 select pg_temp.as_user('postgres');
@@ -147,9 +147,9 @@ select public.admin_update_booking((select id from ids where name = 'a2'), 'conf
 select public.admin_update_booking((select id from ids where name = 'a2'), 'pickup');
 select public.admin_update_booking((select id from ids where name = 'a2'), 'complete');
 select pg_temp.as_user('00000000-0000-0000-0000-0000000000c2');
-select pg_temp.attempt('bon_dun_autre', format($$select public.create_rental('se', public.today_local() + 4, '{}', '0696000002', 'cash', null, %L)$$, (select code from fid)));
+select pg_temp.attempt('bon_dun_autre', format($$select public.create_rental('[{"id":"se"}]', public.today_local() + 4, '[]', '0696000002', 'cash', null, %L)$$, (select code from fid)));
 select pg_temp.as_user('00000000-0000-0000-0000-0000000000c1');
-insert into ids select 'b', public.create_rental('se', public.today_local() + 5, '{}', '0696000001', 'cash', null, (select code from fid));
+insert into ids select 'b', public.create_rental('[{"id":"se"}]', public.today_local() + 5, '[]', '0696000001', 'cash', null, (select code from fid));
 insert into seen select 'bon_deja_pris', count(*)::text from public.my_available_coupons();
 select pg_temp.as_user('postgres');
 insert into seen select 'b_total', subtotal_cents || '/' || discount_cents || '/' || total_cents from public.bookings where id = (select id from ids where name = 'b');

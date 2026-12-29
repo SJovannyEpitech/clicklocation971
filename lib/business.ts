@@ -140,7 +140,7 @@ export function catalogJsonLd(machines: readonly CatalogMachine[], options: read
         .filter((o) => o.standalone)
         .map((o) => ({
           "@type": "Offer",
-          url: `${SITE_URL}/reserver?machine=aucune&options=${encodeURIComponent(o.id)}`,
+          url: `${SITE_URL}/reserver?options=${encodeURIComponent(o.id)}`,
           businessFunction: LEASE,
           price: schemaPrice(o.price),
           priceCurrency: "EUR",

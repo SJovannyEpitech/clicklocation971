@@ -33,7 +33,7 @@ export default async function Page({ searchParams }: { searchParams: Search }) {
   const last = lastDayOf(month);
   const { supabase } = await requireAdmin();
 
-  const [machines, options, grid, blocks, booked, waiting, optionsFree] = await Promise.all([
+  const [machines, options, grid, blocks, booked, waiting] = await Promise.all([
     supabase.from("machines").select("*").order("position").returns<Machine[]>(),
     supabase.from("options").select("*").order("position").returns<Option[]>(),
     supabase.rpc("calendar_availability", { p_from: first, p_to: last }),
@@ -41,7 +41,6 @@ export default async function Page({ searchParams }: { searchParams: Search }) {
     supabase.from("bookings").select("*, is_late, profiles(full_name, email)").gte("date", first).lte("date", last)
       .in("status", ["pending", "confirmed", "picked_up"]).order("created_at").returns<Row[]>(),
     supabase.from("stock_alerts").select("machine_id").is("notified_at", null),
-    selected ? supabase.rpc("option_availability", { p_date: selected }) : Promise.resolve({ data: [] }),
   ]);
 
   const rows = (grid.data ?? []) as CalendarRow[];
@@ -49,10 +48,13 @@ export default async function Page({ searchParams }: { searchParams: Search }) {
   const closed = new Map(blockList.filter((b) => b.scope === "all").map((b) => [b.date, b.reason ?? ""]));
   const blocked = (date: string, scope: "machine" | "option", id: string) =>
     blockList.some((b) => b.date === date && b.scope === scope && b.item_id === id);
-  const byDay = (date: string) => rows.filter((r) => r.day === date);
+  const dayOf = (date: string) => rows.find((r) => r.day === date);
+  const byDay = (date: string) => {
+    const there = dayOf(date)?.machines ?? {};
+    return (machines.data ?? []).flatMap((m) => (there[m.id] ? [{ machine_id: m.id, name: m.name, ...there[m.id] }] : []));
+  };
   const bookings = (date: string) => (booked.data ?? []).filter((b) => b.date === date);
   const waitingFor = (id: string) => (waiting.data ?? []).filter((w) => w.machine_id === id).length;
-  const optionFree = new Map(((optionsFree.data ?? []) as { option_id: string; free: number }[]).map((o) => [o.option_id, o.free]));
 
   const link = (extra: Record<string, string>) => `/admin/disponibilites?${new URLSearchParams({ mois: month, ...extra })}`;
   const hidden = (date?: string) => (
@@ -237,22 +239,19 @@ export default async function Page({ searchParams }: { searchParams: Search }) {
 
           <h3>Machines</h3>
           <ul className="achecks">
-            {byDay(selected).map((r) => {
-              const name = machines.data?.find((m) => m.id === r.machine_id)?.name ?? r.machine_id;
-              return (
-                <li key={r.machine_id}>
-                  <span><b>{name}</b> <small>{STATE[r.state]}{r.state === "ok" ? ` (${r.free})` : ""}</small></span>
-                  {selected >= today && r.state !== "closed" && r.state !== "out" && toggle(selected, "machine", r.machine_id, r.state === "blocked")}
-                </li>
-              );
-            })}
+            {byDay(selected).map((r) => (
+              <li key={r.machine_id}>
+                <span><b>{r.name}</b> <small>{STATE[r.state]}{r.state === "ok" ? ` (${r.free})` : ""}</small></span>
+                {selected >= today && r.state !== "closed" && r.state !== "out" && toggle(selected, "machine", r.machine_id, r.state === "blocked")}
+              </li>
+            ))}
           </ul>
 
           <h3>Options</h3>
           <ul className="achecks">
             {options.data?.filter((o) => o.active).map((o) => {
               const off = blocked(selected, "option", o.id);
-              const free = optionFree.get(o.id) ?? 0;
+              const free = dayOf(selected)?.options[o.id]?.free ?? 0;
               return (
                 <li key={o.id}>
                   <span><b>{o.name}</b> <small>{closed.has(selected) ? "Atelier fermé" : off ? "Retirée ce jour" : free > 0 ? `Disponible (${free})` : o.stock === 0 ? "Épuisée" : "Déjà louée"}</small></span>

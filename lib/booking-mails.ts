@@ -1,6 +1,6 @@
 import "server-only";
 import { HOURS, pickupPoint } from "@/lib/data";
-import { day, euros, lines, shortDay, title } from "@/lib/format";
+import { day, euros, material, optionsLabel, shortDay } from "@/lib/format";
 import { LEGAL } from "@/lib/legal";
 import { mailEnabled, sendMail } from "@/lib/mail";
 import { adminClient } from "@/lib/supabase/admin";
@@ -17,11 +17,10 @@ async function findClient(userId: string) {
 }
 
 function details(b: Booking): [string, string][] {
-  const options = lines(b);
+  const options = optionsLabel(b);
   const point = pickupPoint(b.pickup_point);
   return [
-    // Sans machine, les accessoires loués tiennent lieu de matériel.
-    ["Matériel", b.machine_name ?? (b.options ?? []).map((o) => o.name).join(" + ")],
+    ["Matériel", material(b).join(", ")],
     ["Jour de location", day(b.date)],
     ...(options ? [["Options", options] as [string, string]] : []),
     ["Retrait", `${shortDay(b.date, -1)}, de ${HOURS.pickup}`],

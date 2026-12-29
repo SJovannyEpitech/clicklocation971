@@ -30,6 +30,8 @@ export async function checkoutUrl(booking: Booking, email: string | undefined) {
 
   // Le montant de la ligne est déjà remisé (total_cents) : on rappelle le code sur la page de paiement et la facture.
   const promo = (booking.discount_cents ?? 0) > 0 && booking.coupon_code ? ` · code ${booking.coupon_code} (-${euros(booking.discount_cents ?? 0)})` : "";
+  // Une commande de plusieurs articles peut dépasser ce que Stripe accepte pour un libellé.
+  const label = title(booking).slice(0, 250);
   const session = await api.checkout.sessions.create({
     mode: "payment",
     locale: "fr",
@@ -40,7 +42,7 @@ export async function checkoutUrl(booking: Booking, email: string | undefined) {
         price_data: {
           currency: "eur",
           unit_amount: booking.total_cents,
-          product_data: { name: title(booking), description: `${day(booking.date)}${promo}` },
+          product_data: { name: label, description: `${day(booking.date)}${promo}` },
         },
       },
     ],
@@ -48,7 +50,7 @@ export async function checkoutUrl(booking: Booking, email: string | undefined) {
     invoice_creation: {
       enabled: true,
       invoice_data: {
-        description: `${title(booking)} · ${day(booking.date)}${promo}`,
+        description: `${label} · ${day(booking.date)}${promo}`,
         metadata: { booking_id: booking.id },
         ...(process.env.STRIPE_INVOICE_FOOTER ? { footer: process.env.STRIPE_INVOICE_FOOTER } : {}),
       },

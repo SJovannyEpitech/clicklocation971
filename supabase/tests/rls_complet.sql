@@ -22,8 +22,8 @@ insert into auth.users (id, email, instance_id, aud, role, raw_user_meta_data, r
 insert into public.bookings (id, user_id, kind, date, contact_phone, items, address, payment_method, status) values
   ('00000000-0000-0000-0000-00000000b001', '00000000-0000-0000-0000-0000000000c1', 'service', public.today_local() + 5, '0696000001', '{canape}', 'Rue A, Fort-de-France', 'cash', 'pending'),
   ('00000000-0000-0000-0000-00000000b002', '00000000-0000-0000-0000-0000000000c2', 'service', public.today_local() + 5, '0696000002', '{canape}', 'Rue B, Fort-de-France', 'cash', 'pending');
-insert into public.bookings (id, user_id, kind, date, contact_phone, machine_id, machine_name, total_cents, payment_method) values
-  ('00000000-0000-0000-0000-00000000b003', '00000000-0000-0000-0000-0000000000c2', 'rental', public.today_local() + 6, '0696000002', 'se', 'Kärcher SE', 3500, 'cash');
+insert into public.bookings (id, user_id, kind, date, contact_phone, machines, total_cents, payment_method) values
+  ('00000000-0000-0000-0000-00000000b003', '00000000-0000-0000-0000-0000000000c2', 'rental', public.today_local() + 6, '0696000002', '[{"id":"se","name":"Kärcher SE","price_cents":3500,"qty":1}]', 3500, 'cash');
 insert into public.booking_messages (booking_id, sender_id, from_admin, body)
   values ('00000000-0000-0000-0000-00000000b002', '00000000-0000-0000-0000-0000000000c2', false, 'Message privé de B');
 insert into public.push_subscriptions (user_id, endpoint, p256dh, auth)
@@ -80,7 +80,7 @@ select pg_temp.q('anon.day_blocks.date', $$select date from public.day_blocks$$)
 select pg_temp.q('anon.storage.objects', $$select * from storage.objects$$);
 select pg_temp.d('anon.fn.availability', $$select * from public.availability(public.today_local() + 1)$$);
 select pg_temp.d('anon.fn.calendar_availability', $$select * from public.calendar_availability(public.today_local(), public.today_local() + 3)$$);
-select pg_temp.d('anon.fn.create_rental', $$select public.create_rental('se', public.today_local() + 1, '{}', '0696000009', 'cash')$$);
+select pg_temp.d('anon.fn.create_rental', $$select public.create_rental('[{"id":"se"}]', public.today_local() + 1, '[]', '0696000009', 'cash')$$);
 select pg_temp.d('anon.fn.watch_stock', $$select public.watch_stock('se', null)$$);
 select pg_temp.d('anon.fn.is_admin', $$select public.is_admin()$$);
 select pg_temp.d('anon.fn.machine_free', $$select public.machine_free('se', public.today_local() + 1)$$);
@@ -129,14 +129,14 @@ select pg_temp.d('A.day_blocks.delete', $$delete from public.day_blocks where sc
 select pg_temp.d('A.fn.admin_update_booking', $$select public.admin_update_booking('00000000-0000-0000-0000-00000000b001', 'cancel')$$);
 select pg_temp.d('A.fn.admin_day_blocks', $$select * from public.admin_day_blocks(public.today_local(), public.today_local() + 60)$$);
 select pg_temp.d('A.fn.claim_stock_alerts', $$select * from public.claim_stock_alerts()$$);
-select pg_temp.d('A.fn.reserve_check', $$select public.reserve_check('se', '{}', public.today_local() + 1)$$);
+select pg_temp.d('A.fn.reserve_check', $$select public.reserve_check('[{"id":"se"}]', '[]', public.today_local() + 1)$$);
 select pg_temp.d('A.fn.machine_free', $$select public.machine_free('se', public.today_local() + 1)$$);
 select pg_temp.d('A.fn.cancel.autrui', $$select public.cancel_booking('00000000-0000-0000-0000-00000000b002')$$);
 select pg_temp.d('A.fn.accept_quote.autrui', $$select public.accept_quote('00000000-0000-0000-0000-00000000b002')$$);
 select pg_temp.d('A.fn.prepare_card.autrui', $$select public.prepare_card_payment('00000000-0000-0000-0000-00000000b003')$$);
-select pg_temp.d('A.fn.rental.date_passee', $$select public.create_rental('se', public.today_local() - 1, '{}', '0696000001', 'cash')$$);
-select pg_temp.d('A.fn.rental.date_lointaine', $$select public.create_rental('se', public.today_local() + 400, '{}', '0696000001', 'cash')$$);
-select pg_temp.d('A.fn.rental.paiement_inconnu', $$select public.create_rental('se', public.today_local() + 2, '{}', '0696000001', 'bitcoin')$$);
+select pg_temp.d('A.fn.rental.date_passee', $$select public.create_rental('[{"id":"se"}]', public.today_local() - 1, '[]', '0696000001', 'cash')$$);
+select pg_temp.d('A.fn.rental.date_lointaine', $$select public.create_rental('[{"id":"se"}]', public.today_local() + 400, '[]', '0696000001', 'cash')$$);
+select pg_temp.d('A.fn.rental.paiement_inconnu', $$select public.create_rental('[{"id":"se"}]', public.today_local() + 2, '[]', '0696000001', 'bitcoin')$$);
 -- Aucune demande de devis n'est possible (202612280001_sans_prestations).
 select pg_temp.d('A.fn.service.ferme', $$select public.create_service(public.today_local() + 2, '{canape}', 'Rue A, Fort-de-France', '0696000001', 'cash')$$);
 select pg_temp.d('A.fn.watch_stock.deja_dispo', $$select public.watch_stock('se', null)$$);
@@ -156,9 +156,9 @@ set local role authenticated;
 set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000d1","role":"authenticated"}';
 select pg_temp.d('D.fn.has_open_booking.avant', $$select 1 where public.has_open_booking()$$);
 select pg_temp.d('D.fn.service.ferme', $$select public.create_service(public.today_local() + 2, '{canape}', 'Rue D, Fort-de-France', '0696000004', 'cash')$$);
-select pg_temp.d('D.fn.rental.premiere', $$select public.create_rental('se', public.today_local() + 2, '{}', '0696000004', 'cash')$$);
+select pg_temp.d('D.fn.rental.premiere', $$select public.create_rental('[{"id":"se"}]', public.today_local() + 2, '[]', '0696000004', 'cash')$$);
 -- la location de D est en cours : pas de deuxième
-select pg_temp.d('D.fn.rental.deuxieme', $$select public.create_rental('se', public.today_local() + 3, '{}', '0696000004', 'cash')$$);
+select pg_temp.d('D.fn.rental.deuxieme', $$select public.create_rental('[{"id":"se"}]', public.today_local() + 3, '[]', '0696000004', 'cash')$$);
 select pg_temp.d('D.fn.has_open_booking', $$select 1 where public.has_open_booking()$$);
 
 -- ================================================================ client B : ne voit pas A
@@ -219,7 +219,7 @@ insert into expected values
   ('anon.day_blocks.date', 'ok 1'),
   ('anon.storage.objects', 'ok 0'),
   ('anon.fn.availability', 'ok 8'),
-  ('anon.fn.calendar_availability', 'ok 32'),
+  ('anon.fn.calendar_availability', 'ok 4'),
   ('anon.fn.create_rental', 'permission denied for function create_rental'),
   ('anon.fn.watch_stock', 'permission denied for function watch_stock'),
   ('anon.fn.is_admin', 'permission denied for function is_admin'),

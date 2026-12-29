@@ -21,9 +21,9 @@ exception when others then
 end $$;
 
 -- une réservation en cours (espèces, à venir) : la suppression est refusée
-insert into public.bookings (id, user_id, kind, status, date, contact_phone, machine_id, machine_name, total_cents, payment_method)
+insert into public.bookings (id, user_id, kind, status, date, contact_phone, machines, total_cents, payment_method)
 values ('00000000-0000-0000-0000-00000000b001', '00000000-0000-0000-0000-0000000000c1', 'rental', 'confirmed', public.today_local() + 3,
-        '0696000001', 'se', 'Kärcher SE', 3500, 'cash');
+        '0696000001', '[{"id":"se","name":"Kärcher SE","price_cents":3500,"qty":1}]', 3500, 'cash');
 select pg_temp.attempt('en_cours.refuse', $$select public.erase_account('00000000-0000-0000-0000-0000000000c1')$$);
 
 -- l'administrateur ne peut pas être effacé par cette fonction

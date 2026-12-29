@@ -26,7 +26,7 @@ export async function loadStats(supabase: SupabaseClient, now: string) {
   const bookings: StatBooking[] = (booked.data ?? []).map((b) => ({
     month: b.date.slice(0, 7),
     cancelled: b.status === "cancelled",
-    machine: b.machine_name ?? "",
+    machines: b.machines,
     options: b.options,
     total: b.total_cents ?? 0,
     method: b.payment_method,
