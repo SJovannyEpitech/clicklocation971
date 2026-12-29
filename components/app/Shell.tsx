@@ -9,7 +9,7 @@ import "@/app/app.css";
 
 // Habillage commun aux pages de l'application : en-tête, et barre d'onglets sur téléphone.
 // wide : colonne large de l'administration ; "xl" : page à deux colonnes (compte) qui prend la largeur de l'écran.
-// lagon : page du client ou de la gestion, sur le bleu de l'accueil (fin de app/app.css). Les pages légales restent noires.
+// lagon : page sur le bleu de l'accueil (fin de app/app.css).
 export default async function Shell({ children, wide = false, lagon = false }: { children: React.ReactNode; wide?: boolean | "xl"; lagon?: boolean }) {
   const { user, profile } = await getSession();
   const links = [

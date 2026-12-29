@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import LegalPage, { Fact } from "@/components/app/LegalPage";
-import { LEGAL } from "@/lib/legal";
+import { LEGAL, LEGAL_UPDATED } from "@/lib/legal";
 
 export const metadata: Metadata = {
   title: "Mentions légales",
@@ -10,7 +11,7 @@ export const metadata: Metadata = {
 
 export default function Page() {
   return (
-    <LegalPage title="Mentions légales">
+    <LegalPage title="Mentions légales" updated={LEGAL_UPDATED["/mentions-legales"]}>
       <h2>Éditeur du site</h2>
       <ul>
         <Fact label="Nom commercial" value={LEGAL.brand} />
@@ -36,6 +37,12 @@ export default function Page() {
       <h2>Paiement en ligne</h2>
       <p>
         Les paiements par carte sont traités par Stripe. {LEGAL.brand} ne reçoit ni ne conserve les numéros de carte.
+      </p>
+
+      <h2>Données personnelles</h2>
+      <p>
+        Les données collectées, les prestataires qui les traitent et vos droits sont décrits dans la{" "}
+        <Link href="/confidentialite">politique de confidentialité</Link>.
       </p>
 
       <h2>Propriété intellectuelle</h2>

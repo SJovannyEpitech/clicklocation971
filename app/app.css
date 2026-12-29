@@ -362,9 +362,11 @@ td .tag { margin-left: 8px; }
 
 /* Pages légales */
 .legal { width: min(100%, 720px); margin-inline: auto; display: grid; gap: 12px; line-height: 1.6; }
-.legal h2 { margin-top: 20px; font-size: 1.15rem; }
-.legal ul { padding-left: 20px; display: grid; gap: 6px; list-style: disc; }
+.legal h2 { margin: 20px 0 0; font-size: 22px; }
+.legal section { margin-top: 16px; }
+.legal ul { margin: 0; padding-left: 20px; display: grid; gap: 6px; list-style: disc; }
 .legal a { color: inherit; text-underline-offset: 4px; }
+.legal__date { color: var(--p-muted); font-size: 14px; }
 .legal-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 16px; margin-top: 32px; font-size: 14px; color: var(--p-muted); }
 .legal-links a { color: inherit; text-underline-offset: 4px; }
 
@@ -490,7 +492,7 @@ details[open] > summary.btn { margin-bottom: 12px; }
 .sheet { border: 1px solid var(--line-strong); }
 .sheet::backdrop { background: #000a; }
 
-/* ---------------------------------------------------------------- pages du client et gestion : le bleu lagon de l'accueil (app/home.css) */
+/* ---------------------------------------------------------------- pages du client, gestion et pages légales : le bleu lagon de l'accueil (app/home.css) */
 /* Porté par html : la couleur va jusqu'aux bords, et s'en va dès qu'on quitte ces pages. */
 html:has(.app--lagon) { --card: #042a33; --p-bg: #06333d; --p-surface: #0a414d; --smoke: #b4cecd; --line: #155260; --line-strong: #3a7a85; --ok-bg: #165039; --ok-line: #2f7a55; --bad-bg: #4d221c; --bad-line: #8a4031; --r: 12px; background: #042a33; scrollbar-color: #2f6f7a #042a33; }
 .auth .btn--primary { box-shadow: 0 12px 32px -12px rgb(240 204 66 / .7); }

@@ -2,14 +2,14 @@ import { EMAIL, PHONE } from "@/lib/data";
 
 // Identité de l'éditeur, utilisée par les pages légales.
 // Les champs vides sont simplement omis des pages : à remplir avant la mise en service officielle
-// (SIRET, nom de l'exploitant, e-mail de contact, médiateur de la consommation).
+// (nom de l'exploitant, directeur de la publication, médiateur de la consommation).
 export const LEGAL = {
   brand: "Click Location 971",
   owner: "", // nom et prénom de l'exploitant, ou raison sociale
-  status: "", // ex. « SAS au capital de … » pour une société
-  siret: "",
+  status: "Entrepreneur individuel",
+  siret: "891 931 222 00022",
   vat: "", // numéro de TVA, ou laisser vide si franchise en base
-  address: "Baie-Mahault, 97122, Guadeloupe",
+  address: "Lieu-dit Calvaire École, 97122 Baie-Mahault, Guadeloupe",
   email: EMAIL,
   phone: PHONE,
   director: "", // directeur de la publication
@@ -19,9 +19,9 @@ export const LEGAL = {
 
 // Dernière modification du texte de chaque page légale (date du sitemap). À mettre à jour quand le texte change.
 export const LEGAL_UPDATED = {
-  "/mentions-legales": "2026-12-28",
-  "/conditions": "2026-12-28",
-  "/confidentialite": "2026-12-28",
+  "/mentions-legales": "2026-12-29",
+  "/conditions": "2026-12-29",
+  "/confidentialite": "2026-12-29",
 } as const;
 
 // Liens du pied de page, vitrine et application.
